@@ -35,6 +35,10 @@ button:disabled{opacity:.6}
   <h2>নোটিশ ও খবর</h2>
   <div id="posts"><p class="muted">লোড হচ্ছে…</p></div>
 
+  <h2>রক্তদাতা</h2>
+  <select id="find" aria-label="রক্তের গ্রুপ"><option value="">রক্তের গ্রুপ বেছে নিন</option></select>
+  <div id="donors"></div>
+
   <h2>জরুরি নম্বর</h2>
   <div class="card">
     <div class="num"><span>জাতীয় জরুরি সেবা</span><b>999</b></div>
@@ -55,6 +59,15 @@ button:disabled{opacity:.6}
       <input id="title" placeholder="শিরোনাম" maxlength="150" required>
       <textarea id="body" rows="5" placeholder="বিস্তারিত" maxlength="3000" required></textarea>
       <button id="send">পোস্ট করুন</button>
+    </form>
+    <form id="donor" class="card">
+      <h3>রক্তদাতা যোগ করুন</h3>
+      <input id="dname" placeholder="নাম" maxlength="80" required>
+      <select id="dgroup" aria-label="রক্তের গ্রুপ" required><option value="">রক্তের গ্রুপ</option></select>
+      <input id="dphone" type="tel" placeholder="মোবাইল নম্বর" maxlength="20" required>
+      <input id="darea" placeholder="পাড়া বা এলাকা" maxlength="80">
+      <label><input id="consent" type="checkbox" style="width:auto" required> নাম ও নম্বর সবার জন্য প্রকাশে তিনি রাজি</label><br>
+      <button id="dsend">যোগ করুন</button>
     </form>
     <button id="logout" type="button">লগআউট</button>
   </div>
@@ -85,6 +98,7 @@ function action(label, run) {
     const { error } = await run();
     say(error ? 'কাজটি হয়নি: ' + error.message : '');
     load();
+    loadDonors();
   };
   return b;
 }
@@ -107,6 +121,48 @@ async function load() {
   }));
 }
 
+['A+','A-','B+','B-','AB+','AB-','O+','O-'].forEach(g => {
+  $('find').add(new Option(g, g));
+  $('dgroup').add(new Option(g, g));
+});
+
+async function loadDonors() {
+  const box = $('donors'), group = $('find').value;
+  let q = db.from('donors').select('*').order('created_at', {ascending:false});
+  if (group) q = q.eq('blood_group', group);
+  else if (me?.role === 'owner') q = q.eq('status', 'pending');
+  else { box.replaceChildren(); return; }
+  const { data, error } = await q;
+  if (group !== $('find').value) return;
+  if (error) { box.replaceChildren(el('p', 'তালিকা লোড করা যায়নি: ' + error.message, 'muted')); return; }
+  if (!data.length) { box.replaceChildren(...(group ? [el('p', 'এই গ্রুপের কোনো রক্তদাতা এখনো যোগ করা হয়নি।', 'muted')] : [])); return; }
+  box.replaceChildren(...data.map(d => {
+    const c = el('div', '', 'card');
+    c.append(el('h3', d.name + ' (' + d.blood_group + ')'), el('p', [d.phone, d.area].filter(Boolean).join(' · ')));
+    if (d.status === 'pending') c.append(el('p', 'অনুমোদনের অপেক্ষায়', 'muted'));
+    if (me?.role === 'owner') {
+      if (d.status === 'pending') c.append(action('অনুমোদন', () => db.from('donors').update({status:'approved'}).eq('id', d.id)));
+      c.append(action('মুছুন', async () => confirm('রক্তদাতাকে তালিকা থেকে মুছবেন?') ? db.from('donors').delete().eq('id', d.id) : {}));
+    }
+    return c;
+  }));
+}
+$('find').onchange = loadDonors;
+$('donor').onsubmit = async e => {
+  e.preventDefault();
+  $('dsend').disabled = true;
+  const owner = me.role === 'owner';
+  const { error } = await db.from('donors').insert({
+    name:$('dname').value.trim(), blood_group:$('dgroup').value, phone:$('dphone').value.trim(),
+    area:$('darea').value.trim(), consent:$('consent').checked, status: owner ? 'approved' : 'pending'
+  });
+  $('dsend').disabled = false;
+  if (error) { say('যোগ হয়নি: ' + error.message); return; }
+  $('donor').reset();
+  say(owner ? 'রক্তদাতা যোগ হয়েছে।' : 'জমা হয়েছে, অনুমোদনের অপেক্ষায়।');
+  loadDonors();
+};
+
 async function refresh() {
   const { data:{ session } } = await db.auth.getSession();
   me = null;
@@ -119,8 +175,10 @@ async function refresh() {
   $('login').hidden = !!session;
   $('panel').hidden = !session;
   $('add').hidden = !me;
+  $('donor').hidden = !me;
   $('who').textContent = me ? me.name + ' (' + (me.role === 'owner' ? 'প্রধান অ্যাডমিন' : 'অ্যাডমিন') + ')' : '';
   load();
+  loadDonors();
 }
 
 $('login').onsubmit = async e => {
