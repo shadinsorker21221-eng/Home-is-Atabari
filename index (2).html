@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Is Atabari</title>
+<meta name="description" content="আটাবাড়ী, শাহবাজপুর, জামালপুর সদর, জামালপুর এর খবর ও নোটিশ">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Noto+Serif+Bengali:wght@700&display=swap">
+<style>
+:root{--bg:#f3f7f2;--card:#fff;--fg:#14261c;--muted:#52655a;--line:#d3dfd5;--main:#17603a;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a14;--card:#17251d;--fg:#e6efe8;--muted:#9fb3a6;--line:#2b3f33;--main:#7fd0a0;--on:#0b1a11;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 "Hind Siliguri",sans-serif}
+main{max-width:640px;margin:auto;padding:24px 16px 48px}
+h1{font:700 2.2rem/1.3 "Noto Serif Bengali",serif;color:var(--main);margin:0}
+h2{font:700 1.2rem "Noto Serif Bengali",serif;margin:32px 0 10px}
+.muted{color:var(--muted);font-size:.9rem;margin:4px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;overflow-wrap:anywhere}
+.card h3{margin:0;font-size:1.05rem}
+.card p{margin:4px 0;white-space:pre-wrap}
+input,select,textarea,button{font:inherit;border-radius:6px;padding:8px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+input,select,textarea{width:100%;box-sizing:border-box;margin-bottom:8px}
+button{background:var(--main);color:var(--on);border-color:var(--main);cursor:pointer;margin-right:6px}
+button:disabled{opacity:.6}
+[hidden]{display:none!important}
+.num{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:6px 0}
+.num:first-child{border-top:0}
+.num b{color:var(--main);user-select:all}
+</style>
+</head>
+<body>
+<main>
+  <h1>Home Is Atabari</h1>
+  <p class="muted">আটাবাড়ী, শাহবাজপুর, জামালপুর সদর, জামালপুর</p>
+
+  <h2>নোটিশ ও খবর</h2>
+  <div id="posts"><p class="muted">লোড হচ্ছে…</p></div>
+
+  <h2>জরুরি নম্বর</h2>
+  <div class="card">
+    <div class="num"><span>জাতীয় জরুরি সেবা</span><b>999</b></div>
+    <div class="num"><span>স্বাস্থ্য বাতায়ন</span><b>16263</b></div>
+    <div class="num"><span>সরকারি তথ্য ও সেবা</span><b>333</b></div>
+  </div>
+
+  <h2>অ্যাডমিন</h2>
+  <form id="login" class="card">
+    <input id="email" type="email" placeholder="ইমেইল" autocomplete="username" required>
+    <input id="password" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password" required>
+    <button>লগইন</button>
+  </form>
+  <div id="panel" hidden>
+    <p id="who" class="muted"></p>
+    <form id="add" class="card">
+      <select id="type"><option value="notice">নোটিশ</option><option value="news">খবর</option></select>
+      <input id="title" placeholder="শিরোনাম" maxlength="150" required>
+      <textarea id="body" rows="5" placeholder="বিস্তারিত" maxlength="3000" required></textarea>
+      <button id="send">পোস্ট করুন</button>
+    </form>
+    <button id="logout" type="button">লগআউট</button>
+  </div>
+  <p id="msg" class="muted" role="status"></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>
+const db = supabase.createClient(
+  'https://qhrwamwbzomljpetcbjv.supabase.co',
+  'sb_publishable_9neUyNuSQS7kefBQrO9kNA_Pw8jxQVO'
+);
+const $ = id => document.getElementById(id);
+const say = t => { $('msg').textContent = t; if (t) $('msg').scrollIntoView({block:'nearest'}); };
+let me = null;
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function action(label, run) {
+  const b = el('button', label);
+  b.type = 'button';
+  b.onclick = async () => {
+    b.disabled = true;
+    const { error } = await run();
+    say(error ? 'কাজটি হয়নি: ' + error.message : '');
+    load();
+  };
+  return b;
+}
+
+async function load() {
+  const { data, error } = await db.from('posts').select('*').order('created_at', {ascending:false}).limit(50);
+  const box = $('posts');
+  if (error) { box.replaceChildren(el('p', 'পোস্ট লোড করা যায়নি: ' + error.message, 'muted')); return; }
+  if (!data.length) { box.replaceChildren(el('p', 'এখনো কোনো পোস্ট নেই।', 'muted')); return; }
+  box.replaceChildren(...data.map(p => {
+    const c = el('div', '', 'card');
+    const info = [p.type === 'news' ? 'খবর' : 'নোটিশ', new Date(p.created_at).toLocaleDateString('bn-BD'), p.author_name];
+    if (p.status === 'pending') info.push('অনুমোদনের অপেক্ষায়');
+    c.append(el('h3', p.title), el('p', info.filter(Boolean).join(' · '), 'muted'), el('p', p.body));
+    if (me?.role === 'owner') {
+      if (p.status === 'pending') c.append(action('অনুমোদন', () => db.from('posts').update({status:'approved'}).eq('id', p.id)));
+      c.append(action('মুছুন', async () => confirm('পোস্টটি মুছবেন?') ? db.from('posts').delete().eq('id', p.id) : {}));
+    }
+    return c;
+  }));
+}
+
+async function refresh() {
+  const { data:{ session } } = await db.auth.getSession();
+  me = null;
+  if (session) {
+    const { data, error } = await db.from('admins').select('name,role').eq('user_id', session.user.id).maybeSingle();
+    me = data;
+    if (error) say('অ্যাডমিন তথ্য পাওয়া যায়নি: ' + error.message);
+    else if (!data) say('এই অ্যাকাউন্টকে অ্যাডমিন করা হয়নি।');
+  }
+  $('login').hidden = !!session;
+  $('panel').hidden = !session;
+  $('add').hidden = !me;
+  $('who').textContent = me ? me.name + ' (' + (me.role === 'owner' ? 'প্রধান অ্যাডমিন' : 'অ্যাডমিন') + ')' : '';
+  load();
+}
+
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  say('');
+  const { error } = await db.auth.signInWithPassword({email:$('email').value.trim(), password:$('password').value});
+  if (error) { say('লগইন হয়নি: ' + error.message); return; }
+  $('password').value = '';
+  refresh();
+};
+$('add').onsubmit = async e => {
+  e.preventDefault();
+  $('send').disabled = true;
+  const owner = me.role === 'owner';
+  const { error } = await db.from('posts').insert({
+    type:$('type').value, title:$('title').value.trim(), body:$('body').value.trim(),
+    status: owner ? 'approved' : 'pending'
+  });
+  $('send').disabled = false;
+  if (error) { say('পোস্ট হয়নি: ' + error.message); return; }
+  $('add').reset();
+  say(owner ? 'পোস্ট প্রকাশ হয়েছে।' : 'পোস্ট জমা হয়েছে, অনুমোদনের অপেক্ষায়।');
+  load();
+};
+$('logout').onclick = async () => { await db.auth.signOut(); say(''); refresh(); };
+refresh();
+</script>
+</body>
+</html>
