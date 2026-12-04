@@ -17,7 +17,7 @@ a{color:var(--main)}
 svg{width:24px;height:24px;flex:none}
 .wrap{max-width:640px;margin:auto;padding:0 14px}
 .hero{position:relative;overflow:hidden;min-height:290px;max-width:640px;margin:auto;border-radius:0 0 28px 28px;color:#fff;text-align:center;background:linear-gradient(#0a3944,#17705f 55%,#e8b64a);display:flex;flex-direction:column;justify-content:center;padding:56px 12px 72px}
-.hero .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1s}.hero .photo.off{opacity:0}.eng{margin-top:8px}.cmt{border-top:1px solid var(--line);padding:6px 0;overflow-wrap:anywhere}
 .hero .shade{position:absolute;inset:0;background:linear-gradient(#0006,#0003 50%,#0008)}
 .hero .land{position:absolute;left:0;bottom:0;width:100%;height:76px}
 .hero .sun{position:absolute;right:28px;bottom:18px;width:64px;height:64px;border-radius:50%;background:#ffd45c;box-shadow:0 0 40px 14px #ffd45c66;animation:sunrise 2.5s ease-out both}
@@ -95,6 +95,7 @@ nav.bottom a.on{background:var(--soft);color:var(--main);font-weight:600}
 <div class="drawer" id="drawer" hidden><div>
   <a href="#login"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg>অ্যাডমিন লগইন</a>
   <button type="button" id="share"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></svg>শেয়ার</button>
+  <button type="button" id="install">📲 হোম স্ক্রিনে যোগ করুন</button>
   <a href="#contact"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>যোগাযোগ</a>
 </div></div>
 <div id="toast" role="status" hidden></div>
@@ -108,14 +109,17 @@ const ICON = {"ambulance": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/
 const GROUPS = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
 const SECTIONS = [
   ['জরুরি', [['numbers','জরুরি নম্বর','siren'],['donor','রক্তদাতা','droplet'],['police','থানা পুলিশ','shield'],['fire','ফায়ার সার্ভিস','flame'],['ambulance','অ্যাম্বুলেন্স','ambulance'],['journalist','সাংবাদিক','mic'],['govt','সরকারি সেবা','landmark']]],
-  ['খবর', [['news_atabari','আটাবাড়ীর খবর','newspaper'],['news_jamalpur','জামালপুরের খবর','globe']]],
+  ['খবর ও বিজ্ঞপ্তি', [['news_atabari','আটাবাড়ীর খবর','newspaper'],['news_jamalpur','জামালপুরের খবর','globe'],['lost','হারানো বিজ্ঞপ্তি','megaphone'],['achiever','কৃতি সন্তান','user'],['job','চাকরির খবর','banknote'],['complaint','অভিযোগ ও পরামর্শ','info']]],
+  ['ধর্মীয়', [['prayer','নামাজের সময়','moon-star'],['ramadan','সেহরি-ইফতার','moon-star'],['eid','ঈদের জামাত','moon-star'],['iftar','ইফতার তালিকা','utensils'],['mahfil','মাহফিল','mic']]],
+  ['শিক্ষা ও খেলা', [['results','ফলাফল','school'],['school_notice','স্কুল-কলেজ নোটিশ','megaphone'],['sports','খেলাধুলা','party-popper']]],
+  ['কৃষি ও এলাকা', [['agri','কৃষি তথ্য ও অফিস','truck'],['hat','হাট-বাজারের দিন','store'],['volunteer','স্বেচ্ছাসেবী সংগঠন','handshake']]],
   ['প্রতিষ্ঠান', [['school','স্কুল','school'],['madrasa','মাদ্রাসা','book-open'],['mosque','মসজিদ','moon-star']]],
   ['এলাকা সেবা', [['vehicle','গাড়ি','car'],['auto','অটো','car-taxi-front'],['mistri','মিস্ত্রি','wrench'],['shop','দোকান','store']]],
   ['জামালপুর জেলা সেবা', [['hospital','হাসপাতাল','hospital'],['doctor','ডাক্তার','stethoscope'],['vet','পশু ডাক্তার','paw-print'],['pharmacy','ফার্মেসি','pill'],['bus','বাস','bus'],['train','ট্রেন','train-front'],['ghotok','বিয়ের ঘটক','heart'],['restaurant','রেস্টুরেন্ট','utensils'],['courier','কুরিয়ার','truck'],['bank','ব্যাংক','banknote'],['electric','বিদ্যুৎ অফিস','zap'],['other','অন্যান্য','layout-grid'],['voter','ভোটার তথ্য','vote']]]
 ];
-const EXTRA = {gallery:'গ্যালারি', about:'পরিচিতি', contact:'যোগাযোগ', notice:'নোটিশ', cover:'হোম পেজের ছবি',
+const EXTRA = {event:'অনুষ্ঠান (কাউন্টডাউন)', gallery:'গ্যালারি', about:'পরিচিতি', contact:'যোগাযোগ', notice:'নোটিশ', cover:'হোম পেজের ছবি',
   somiti_about:'সমিতির পরিচিতি', somiti_committee:'সমিতির কমিটি', somiti_notice:'সমিতির নোটিশ', somiti_contact:'সমিতির যোগাযোগ'};
-const OFFICIAL = ['notice','cover','about','contact','somiti_about','somiti_committee','somiti_notice','somiti_contact'];
+const OFFICIAL = ['event','ramadan','eid','iftar','notice','cover','about','contact','somiti_about','somiti_committee','somiti_notice','somiti_contact'];
 const NAMES = {...EXTRA};
 SECTIONS.forEach(s => s[1].forEach(c => NAMES[c[0]] = c[1]));
 const NOFORM = ['numbers','voter'];
@@ -165,6 +169,11 @@ function ownerButtons(row) {
     route(true);
   };
   return h('div', {},
+    h('button', {type:'button', class:'ghost', onclick:e => run(e.currentTarget, async () => {
+      const n = prompt('নাম/শিরোনাম', row.name); if (n == null) return {};
+      const d = prompt('বিস্তারিত', row.details || ''); if (d == null) return {};
+      return db.from('entries').update({name:n.trim() || row.name, details:d}).eq('id', row.id);
+    })}, 'সম্পাদনা'),
     row.status === 'pending' && h('button', {type:'button', onclick:e => run(e.currentTarget, () => db.from('entries').update({status:'approved'}).eq('id', row.id))}, 'অনুমোদন'),
     h('button', {type:'button', class:'danger', onclick:e => {
       if (!confirm('"' + row.name + '" মুছবেন?')) return;
@@ -187,6 +196,44 @@ function contactLines(row) {
     row.details && h('p', {}, row.details)
   ];
 }
+const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+function donorHint(row) {
+  const m = /শেষ রক্তদান: (\d{4}-\d\d-\d\d)/.exec(row.details || '');
+  if (!m) return 'চাপ দিলে নম্বর ও ঠিকানা';
+  const d = Math.floor((Date.now() - new Date(m[1])) / 864e5);
+  return d >= 90 ? 'রক্ত দিতে পারবেন (শেষ দান ' + bn(d) + ' দিন আগে)' : 'শেষ দান ' + bn(d) + ' দিন আগে';
+}
+const ENGAGE = ['news_atabari','news_jamalpur','lost','achiever','job','sports','school_notice','mahfil','gallery'];
+function engage(row) {
+  const id = String(row.id); let liked = false, count = 0;
+  const like = h('button', {type:'button', class:'ghost', onclick:async () => {
+    if (!user) { say('লাইক দিতে লগইন করুন।'); return; }
+    const r = liked ? await db.from('likes').delete().eq('entry_id', id).eq('user_id', user.id) : await db.from('likes').insert({entry_id:id});
+    if (r.error) { say('হয়নি: ' + r.error.message); return; }
+    liked = !liked; count += liked ? 1 : -1; paint();
+  }});
+  const paint = () => like.textContent = (liked ? '♥ ' : '♡ ') + bn(count);
+  paint();
+  db.from('likes').select('user_id').eq('entry_id', id).then(({data}) => { if (data) { count = data.length; liked = !!user && data.some(x => x.user_id === user.id); paint(); } });
+  const body = h('input', {placeholder:'মন্তব্য লিখুন', maxlength:500}), items = h('div', {}), cm = h('div', {hidden:true});
+  const load = async () => {
+    const { data, error } = await db.from('comments').select('*').eq('entry_id', id).order('created_at');
+    items.replaceChildren(...(error ? [h('p', {class:'muted'}, 'মন্তব্য লোড হয়নি')] : (data || []).map(c => h('div', {class:'cmt'}, h('strong', {}, c.name || 'অতিথি'), ' ', c.body,
+      owner() && h('button', {type:'button', class:'danger', onclick:async () => { await db.from('comments').delete().eq('id', c.id); load(); }}, 'মুছুন')))));
+  };
+  cm.append(items, body, h('button', {type:'button', onclick:async () => {
+    if (!user) { say('মন্তব্য করতে লগইন করুন।'); return; }
+    const t = body.value.trim(); if (!t) return;
+    const { error } = await db.from('comments').insert({entry_id:id, body:t, name:user.user_metadata?.name || ''});
+    if (error) { say('হয়নি: ' + error.message); return; }
+    body.value = ''; load();
+  }}, 'পাঠান'));
+  const u = location.href.split('#')[0] + '#c/' + row.category;
+  return h('div', {class:'eng'}, like,
+    h('button', {type:'button', class:'ghost', onclick:() => { cm.hidden = !cm.hidden; if (!cm.hidden) load(); }}, 'মন্তব্য'),
+    h('a', {class:'btn ghost', target:'_blank', rel:'noopener', href:'https://wa.me/?text=' + encodeURIComponent(row.name + ' ' + u)}, 'WhatsApp'),
+    h('a', {class:'btn ghost', target:'_blank', rel:'noopener', href:'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u)}, 'Facebook'), cm);
+}
 function card(row, showCategory) {
   const tag = showCategory && h('p', {class:'muted'}, 'বিভাগ: ' + (NAMES[row.category] || row.category));
   if (row.category === 'donor') {
@@ -194,7 +241,7 @@ function card(row, showCategory) {
       h('details', {},
         h('summary', {class:'person'},
           row.photo ? h('img', {class:'avatar', src:photoUrl(row.photo), alt:'', loading:'lazy'}) : h('span', {class:'avatar'}, icon('user')),
-          h('div', {}, h('h4', {}, row.name), h('span', {class:'muted'}, 'চাপ দিলে নম্বর ও ঠিকানা')),
+          h('div', {}, h('h4', {}, row.name), h('span', {class:'muted'}, donorHint(row))),
           h('span', {class:'badge'}, row.blood_group)),
         contactLines(row)),
       tag, row.status === 'pending' && meta(row), ownerButtons(row));
@@ -206,7 +253,8 @@ function card(row, showCategory) {
   }
   return h('div', {class:'card'},
     row.photo && h('img', {class:'full', src:photoUrl(row.photo), alt:row.name, loading:'lazy'}),
-    h('h4', {}, row.name), contactLines(row), tag, meta(row), ownerButtons(row));
+    h('h4', {}, row.name), contactLines(row), tag, meta(row), ownerButtons(row),
+    ENGAGE.includes(row.category) && row.status === 'approved' && engage(row));
 }
 
 function page(title, ...body) {
@@ -243,6 +291,57 @@ function title() {
   return el;
 }
 
+function prayerTimes(d) {
+  const lat = 24.92, lng = 89.94, tz = 6, R = Math.PI / 180;
+  const jd = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 2440588 - lng / 360;
+  const n = jd - 2451545, L = ((280.46 + 0.9856474 * n) % 360 + 360) % 360, g = (357.528 + 0.9856003 * n) * R;
+  const lam = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * R, eps = 23.439 * R;
+  const dec = Math.asin(Math.sin(eps) * Math.sin(lam));
+  const ra = ((Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)) / R % 360) + 360) % 360 / 15;
+  const eqt = ((L / 15 - ra + 12) % 24 + 24) % 24 - 12, noon = 12 + tz - lng / 15 - eqt;
+  const ang = a => Math.acos((Math.sin(a * R) - Math.sin(lat * R) * Math.sin(dec)) / (Math.cos(lat * R) * Math.cos(dec))) / R / 15;
+  const asr = ang(Math.atan(1 / (2 + Math.tan(Math.abs(lat * R - dec)))) / R);
+  return [['ফজর', noon - ang(-18)], ['সূর্যোদয়', noon - ang(-.833)], ['যোহর', noon + .035], ['আসর', noon + asr], ['মাগরিব', noon + ang(-.833) + .03], ['এশা', noon + ang(-18)]];
+}
+function prayerCard() {
+  const fmt = x => { let H = Math.floor(x), M = Math.round((x - H) * 60); if (M === 60) { H++; M = 0; } return bn((H % 12 || 12) + ':' + String(M).padStart(2, '0')); };
+  return h('div', {class:'grid', style:'grid-template-columns:repeat(3,1fr)'}, prayerTimes(new Date()).map(([n, v]) => h('div', {class:'tile'}, h('strong', {}, fmt(v)), n)));
+}
+function widgets() {
+  const cd = h('div', {}), wx = h('p', {class:'muted'}, 'আবহাওয়া লোড হচ্ছে…'), qi = h('input', {type:'search', placeholder:'খুঁজুন: নাম, নম্বর, বিষয়…', maxlength:60});
+  const box = h('section', {}, h('form', {onsubmit:e => { e.preventDefault(); if (qi.value.trim()) location.hash = '#search/' + encodeURIComponent(qi.value.trim()); }}, qi), cd,
+    h('h3', {style:'margin-top:12px'}, 'আজকের নামাজের সময়'), prayerCard(), h('p', {class:'muted'}, 'আনুমানিক হিসাব, স্থানীয় মসজিদের সাথে মিলিয়ে নিন।'),
+    h('h3', {}, 'আজকের আবহাওয়া'), wx);
+  const my = draw;
+  list(q => q.eq('category', 'event').eq('status', 'approved')).then(({data}) => {
+    if (my !== draw || !data) return;
+    const today = new Date().setHours(0, 0, 0, 0), at = r => new Date(r.address + 'T00:00');
+    const ev = data.filter(r => /^\d{4}-\d\d-\d\d$/.test(r.address) && at(r) >= today).sort((a, b) => at(a) - at(b))[0];
+    if (ev) { const d = Math.round((at(ev) - today) / 864e5); cd.replaceChildren(h('div', {class:'melabar'}, icon('party-popper'), ev.name + ': ' + (d ? bn(d) + ' দিন বাকি' : 'আজই!'))); }
+  });
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=24.93&longitude=89.94&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FDhaka&forecast_days=1')
+    .then(r => r.json()).then(j => {
+      const c = j.current.weather_code, s = c === 0 ? 'পরিষ্কার আকাশ' : c < 4 ? 'আংশিক মেঘলা' : c < 50 ? 'কুয়াশা' : c < 70 || (c > 79 && c < 90) ? 'বৃষ্টি' : c > 94 ? 'বজ্রসহ বৃষ্টি' : 'মেঘলা';
+      const r = x => bn(Math.round(x));
+      wx.textContent = s + ' · এখন ' + r(j.current.temperature_2m) + '° · আজ ' + r(j.daily.temperature_2m_min[0]) + '°–' + r(j.daily.temperature_2m_max[0]) + '° · বৃষ্টির সম্ভাবনা ' + bn(j.daily.precipitation_probability_max[0]) + '%';
+    }).catch(() => wx.textContent = 'আবহাওয়া এখন পাওয়া যাচ্ছে না।');
+  return box;
+}
+function search(arg) {
+  const s = decodeURIComponent(arg || '').replace(/[,()%*:.]/g, ' ').trim(), box = h('div', {});
+  const qi = h('input', {type:'search', value:s, placeholder:'খুঁজুন…', maxlength:60});
+  page('খুঁজুন', h('form', {onsubmit:e => { e.preventDefault(); location.hash = '#search/' + encodeURIComponent(qi.value.trim()); }}, qi), box);
+  if (!s) return;
+  const my = draw;
+  list(q => q.eq('status', 'approved').or(`name.ilike.%${s}%,details.ilike.%${s}%,address.ilike.%${s}%,phone.ilike.%${s}%`)).then(({data, error}) => {
+    if (my !== draw) return;
+    box.replaceChildren(...(error ? [failed(error)] : data.length ? data.slice(0, 50).map(r => card(r, true)) : [h('p', {class:'card muted'}, 'কিছু পাওয়া যায়নি।')]));
+  });
+}
+function results() {
+  const L = [['PSC ফলাফল','https://dperesult.teletalk.com.bd/'],['JSC/JDC ফলাফল','https://www.educationboardresults.gov.bd/'],['SSC/দাখিল ফলাফল','https://www.educationboardresults.gov.bd/'],['HSC/আলিম ফলাফল','https://www.educationboardresults.gov.bd/'],['প্রাথমিক ও গণশিক্ষা অধিদপ্তর (নোটিশ)','https://dpe.gov.bd/'],['মাধ্যমিক ও উচ্চশিক্ষা অধিদপ্তর (নোটিশ)','https://dshe.gov.bd/']];
+  page('ফলাফল ও নোটিশ', L.map(([n, u]) => h('p', {}, h('a', {class:'btn', href:u, target:'_blank', rel:'noopener'}, n))));
+}
 function home() {
   const my = draw;
   const land = h('div', {});
@@ -252,7 +351,7 @@ function home() {
     title(),
     h('p', {}, 'আটাবাড়ী, শাহবাজপুর, জামালপুর সদর, জামালপুর'));
   const notices = h('div', {class:'notices'});
-  view.replaceChildren(hero, h('main', {class:'wrap'}, notices,
+  view.replaceChildren(hero, h('main', {class:'wrap'}, notices, widgets(),
     h('a', {class:'melabar', href:'#mela'}, icon('party-popper'), 'আটাবাড়ী মিলনমেলা'),
     h('div', {class:'two'},
       h('a', {href:'#c/gallery'}, icon('images'), 'গ্যালারি'),
@@ -265,10 +364,15 @@ function home() {
   list(q => q.in('category', ['notice','cover']).eq('status', 'approved')).then(({data, error}) => {
     if (my !== draw) return;
     if (error) { notices.replaceChildren(failed(error)); return; }
-    const cover = data.find(r => r.category === 'cover' && r.photo);
-    if (cover) {
+    const covers = data.filter(r => r.category === 'cover' && r.photo);
+    if (covers.length) {
       land.remove();
-      hero.prepend(h('img', {class:'photo', src:photoUrl(cover.photo), alt:''}), h('div', {class:'shade'}));
+      const imgs = covers.map((c, i) => h('img', {class:'photo' + (i ? ' off' : ''), src:photoUrl(c.photo), alt:''}));
+      hero.prepend(...imgs, h('div', {class:'shade'}));
+      if (imgs.length > 1) { let k = 0; const t = setInterval(() => {
+        if (!hero.isConnected) { clearInterval(t); return; }
+        imgs[k].classList.add('off'); k = (k + 1) % imgs.length; imgs[k].classList.remove('off');
+      }, 5000); }
     }
     notices.replaceChildren(...data.filter(r => r.category === 'notice').slice(0, 10).map(r =>
       h('div', {class:'notice'}, icon('megaphone'), h('div', {}, h('strong', {}, r.name), r.details && h('p', {}, r.details)))));
@@ -314,6 +418,8 @@ function category(id) {
     h('p', {}, 'মানুষের ব্যক্তিগত তথ্যের সুরক্ষার জন্য এই সাইটে ভোটার তালিকা রাখা হয় না।'),
     h('p', {}, 'নিজের জাতীয় পরিচয়পত্র সংক্রান্ত সেবার জন্য সরকারি সাইটে যান, অথবা উপজেলা নির্বাচন অফিসে যোগাযোগ করুন।'),
     h('a', {class:'btn', href:'https://nidw.gov.bd/', target:'_blank', rel:'noopener'}, 'সরকারি NID সাইট')));
+  if (id === 'results') return results();
+  if (id === 'prayer') return page('নামাজের সময়', prayerCard(), h('p', {class:'card muted'}, 'জামালপুরের জন্য আনুমানিক হিসাব। স্থানীয় মসজিদের জামাতের সময়ের সাথে মিলিয়ে নিন।'));
   if (!NAMES[id]) { location.hash = '#home'; return; }
   const box = h('div', {}, h('p', {class:'muted'}, 'লোড হচ্ছে…'));
   page(NAMES[id],
@@ -381,6 +487,8 @@ function addForm(preset) {
   const group = h('select', {id:'group'}, h('option', {value:''}, 'রক্তের গ্রুপ'), GROUPS.map(g => h('option', {value:g}, g)));
   const phone = h('input', {id:'phone', type:'tel', placeholder:'মোবাইল নম্বর (থাকলে)', maxlength:20});
   const address = h('input', {id:'address', placeholder:'পাড়া, গ্রাম বা ঠিকানা', maxlength:200});
+  const evdate = h('input', {id:'evdate', type:'date', title:'অনুষ্ঠানের তারিখ'});
+  const lastd = h('input', {id:'lastd', type:'date'}), lastl = h('label', {}, 'শেষ রক্তদানের তারিখ (দিয়ে থাকলে)', lastd);
   const date = h('input', {id:'mdate', placeholder:'তারিখ', maxlength:100});
   const committee = h('textarea', {id:'committee', rows:3, placeholder:'আয়োজক কমিটি', maxlength:800});
   const sponsor = h('textarea', {id:'sponsor', rows:2, placeholder:'স্পন্সর', maxlength:500});
@@ -394,9 +502,10 @@ function addForm(preset) {
   const kind = () => /^mela\d+_(\w+)$/.exec(cat.value)?.[1] || '';
   cat.value = cats.includes(preset) ? preset : '';
   const sync = () => {
-    const k = kind(), many = cat.value === 'gallery' || k === 'photo';
+    const k = kind(), many = cat.value === 'gallery' || cat.value === 'cover' || k === 'photo';
     group.hidden = cat.value !== 'donor'; group.required = cat.value === 'donor';
-    phone.hidden = address.hidden = !!k; phone.required = cat.value === 'donor';
+    phone.hidden = address.hidden = !!k || cat.value === 'event';
+    evdate.hidden = cat.value !== 'event'; evdate.required = !evdate.hidden; lastl.hidden = cat.value !== 'donor'; phone.required = cat.value === 'donor';
     date.hidden = committee.hidden = sponsor.hidden = k !== 'info';
     video.hidden = k !== 'video'; video.required = k === 'video';
     details.hidden = k === 'photo' || k === 'video';
@@ -423,6 +532,7 @@ function addForm(preset) {
     let text = details.value.trim();
     if (k === 'video') text = video.value.trim();
     if (k === 'photo') text = '';
+    if (cat.value === 'donor' && lastd.value) text = 'শেষ রক্তদান: ' + lastd.value + (text ? '\n' + text : '');
     if (k === 'info') text = [date.value.trim() && 'তারিখ: ' + date.value.trim(), committee.value.trim() && 'আয়োজক কমিটি:\n' + committee.value.trim(),
       sponsor.value.trim() && 'স্পন্সর:\n' + sponsor.value.trim(), text].filter(Boolean).join('\n\n');
     send.disabled = true;
@@ -437,7 +547,7 @@ function addForm(preset) {
           if (up.error) throw up.error;
         }
         const { error } = await db.from('entries').insert({
-          category:cat.value, name:name.value.trim() || 'ছবি', phone:tel, address:k ? '' : address.value.trim(),
+          category:cat.value, name:name.value.trim() || 'ছবি', phone:tel, address:cat.value === 'event' ? evdate.value : k ? '' : address.value.trim(),
           details:text, blood_group:cat.value === 'donor' ? group.value : '', photo:path,
           consent:consent.checked, status:owner() ? 'approved' : 'pending'
         });
@@ -449,7 +559,7 @@ function addForm(preset) {
       form.reset(); cat.value = cats.includes(preset) ? preset : ''; sync();
     } catch (err) { say((done ? done + 'টা জমা হয়েছে, বাকিটা হয়নি: ' : 'জমা হয়নি: ') + err.message); }
     send.disabled = false;
-  }}, cat, name, group, phone, address, date, committee, sponsor, video, details, fileLabel, file, consentLabel, send);
+  }}, cat, name, group, phone, address, evdate, lastl, date, committee, sponsor, video, details, fileLabel, file, consentLabel, send);
   page('তথ্য দিন', !season && h('a', {class:'btn ghost', href:'#mela'}, 'মিলনমেলার ছবি বা স্মৃতি দিন'), form);
 }
 
@@ -532,7 +642,7 @@ function route(keepScroll) {
   draw++;
   $('drawer').hidden = true;
   const [name, arg] = location.hash.slice(1).split('/');
-  const pages = {c:() => category(arg), mela:() => mela(arg), add:() => addForm(arg), somiti, settings, login, queue, contact:() => category('contact')};
+  const pages = {search:() => search(arg), c:() => category(arg), mela:() => mela(arg), add:() => addForm(arg), somiti, settings, login, queue, contact:() => category('contact')};
   (pages[name] || home)();
   [...$('nav').children].forEach(a => a.classList.toggle('on', a.hash === '#' + (pages[name] ? name : 'home')));
   if (keepScroll !== true) scrollTo(0, 0);
@@ -556,6 +666,8 @@ $('share').onclick = async () => {
     else { await navigator.clipboard.writeText(url); say('লিংক কপি হয়েছে।'); }
   } catch (e) { if (e.name !== 'AbortError') say('লিংক: ' + url); }
 };
+let ip; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ip = e; });
+$('install').onclick = () => { $('drawer').hidden = true; if (ip) ip.prompt(); else say('ব্রাউজারের মেনু থেকে "Add to Home screen" চাপুন।'); };
 try { if (localStorage.getItem('dark') === '1') document.documentElement.classList.add('dark'); } catch {}
 window.onhashchange = route;
 route();
