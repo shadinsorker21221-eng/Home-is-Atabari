@@ -85,6 +85,9 @@ nav.bottom a.on{background:var(--soft);color:var(--main);font-weight:600}
 .hero .photo.hide{opacity:0}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;border-top:1px solid var(--line);margin-top:8px;padding-top:4px}
 .actions .btn,.actions button{font-size:.85rem;padding:4px 12px}
+.thumb{display:block;position:relative;margin:6px 0;color:#fff}
+.thumb img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}
+.thumb span{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;background:#000a;display:grid;place-items:center;font-size:1.4rem}
 .comment{background:var(--soft);border-radius:12px;padding:8px 12px;margin-top:8px}
 .times div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
 .temp{font-size:2.6rem;font-weight:700;color:var(--main)}
@@ -134,13 +137,13 @@ const SECTIONS = [
   ['এলাকা সেবা', [['vehicle','গাড়ি','car'],['auto','অটো','car-taxi-front'],['mistri','মিস্ত্রি','wrench'],['shop','দোকান','store']]],
   ['জামালপুর জেলা সেবা', [['hospital','হাসপাতাল','hospital'],['doctor','ডাক্তার','stethoscope'],['vet','পশু ডাক্তার','paw-print'],['pharmacy','ফার্মেসি','pill'],['bus','বাস','bus'],['train','ট্রেন','train-front'],['ghotok','বিয়ের ঘটক','heart'],['restaurant','রেস্টুরেন্ট','utensils'],['courier','কুরিয়ার','truck'],['bank','ব্যাংক','banknote'],['electric','বিদ্যুৎ অফিস','zap'],['other','অন্যান্য','layout-grid'],['voter','ভোটার তথ্য','vote']]]
 ];
-const EXTRA = {gallery:'গ্যালারি', about:'পরিচিতি', contact:'যোগাযোগ', notice:'নোটিশ', cover:'হোম পেজের ছবি',
+const EXTRA = {gallery:'এক নজরে আটাবাড়ী', about:'পরিচিতি', contact:'যোগাযোগ', notice:'নোটিশ', cover:'হোম পেজের ছবি',
   somiti_about:'সমিতির পরিচিতি', somiti_committee:'সমিতির কমিটি', somiti_notice:'সমিতির নোটিশ', somiti_contact:'সমিতির যোগাযোগ',
   sehri:'সেহরি ও ইফতারের সময়সূচি', eid:'ঈদের নামাজ', iftar_host:'ইফতার করানোর তালিকা'};
 const OFFICIAL = ['notice','cover','about','contact','somiti_about','somiti_committee','somiti_notice','somiti_contact','sehri','eid','iftar_host','event'];
 const NAMES = {...EXTRA};
 SECTIONS.forEach(s => s[1].forEach(c => NAMES[c[0]] = c[1]));
-const NOFORM = ['numbers','voter','prayer','ramadan','results','weather'];
+const NOFORM = ['gallery','numbers','voter','prayer','ramadan','results','weather'];
 const SOCIAL = /^(notice|news_atabari|news_jamalpur|death|lost|achiever|job|event|mahfil|school_notice|sports|volunteer|gallery|haat|krishi|mela\d+_(photo|memory))$/;
 const DATED = {donor:'শেষ রক্তদানের তারিখ (থাকলে)', event:'অনুষ্ঠানের তারিখ', sehri:'তারিখ', iftar_host:'ইফতারের তারিখ', eid:'ঈদের তারিখ', mahfil:'মাহফিলের তারিখ', death:'জানাজার তারিখ', lost:'হারানোর তারিখ'};
 const HINT = {death:'বয়স, জানাজার সময় ও স্থান', lost:'কী বা কে হারিয়েছে, কোথায়, চেনার উপায়', sehri:'যেমন: সেহরির শেষ সময় ৫:০০, ইফতার ৬:১০',
@@ -153,6 +156,18 @@ const SEASONS = Math.max(6, new Date().getFullYear() - 2020);
 const MELA = {info:'তথ্য', photo:'ছবি', video:'ভিডিও', memory:'স্মৃতি'};
 for (let n = 1; n <= SEASONS; n++) Object.entries(MELA).forEach(([k, v]) => NAMES['mela' + n + '_' + k] = 'মিলনমেলা Season ' + n + ': ' + v);
 const official = c => OFFICIAL.includes(c) || /^mela\d+_info$/.test(c);
+const PRIVATE = ['donor','police','journalist','doctor','vet','ghotok','mistri','auto','vehicle','death','lost','complaint','contact','somiti_committee','somiti_contact'];
+const VIDEO = /https:\/\/(?:[\w-]+\.)*(?:youtube\.com|youtu\.be|facebook\.com|fb\.watch)\/[^\s<>"']+/g;
+const videosOf = row => (row.details?.match(VIDEO) || []).filter(u => /_video$/.test(row.category) || /youtu|fb\.watch|\/(videos|watch|reel|share\/[vr])\b/.test(u));
+const textOf = row => videosOf(row).reduce((t, u) => t.replace(u, ''), row.details || '').trim();
+const inGallery = row => !PRIVATE.includes(row.category) && !!(row.photo || videosOf(row).length);
+function videoLinks(row) {
+  return videosOf(row).map(url => {
+    const yt = /(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/)([\w-]{11})/.exec(url)?.[1];
+    return h('a', {class:yt ? 'thumb' : 'btn', href:url, target:'_blank', rel:'noopener noreferrer', 'aria-label':'ভিডিও দেখুন'},
+      yt ? [h('img', {src:'https://img.youtube.com/vi/' + yt + '/hqdefault.jpg', alt:'', loading:'lazy'}), h('span', {}, '▶')] : '▶ ভিডিও দেখুন');
+  });
+}
 
 let user = null, role = null, draw = 0;
 const $ = id => document.getElementById(id);
@@ -218,7 +233,7 @@ function contactLines(row) {
     row.event_date && h('p', {}, (row.category === 'donor' ? 'শেষ রক্তদান: ' : 'তারিখ: ') + bnDate(row.event_date)),
     row.phone && h('p', {}, 'নম্বর: ', h('a', {href:'tel:' + row.phone.replace(/[^\d+]/g, '')}, row.phone)),
     row.address && h('p', {}, 'ঠিকানা: ' + row.address),
-    row.details && h('p', {}, row.details)
+    textOf(row) && h('p', {}, textOf(row))
   ];
 }
 async function copy(text) {
@@ -233,7 +248,7 @@ function shareRow(row) {
   ];
 }
 function social(row) {
-  if (row.status !== 'approved' || !SOCIAL.test(row.category)) return null;
+  if (row.status !== 'approved' || !(SOCIAL.test(row.category) || inGallery(row))) return null;
   const count = k => row[k]?.[0]?.count || 0;
   const word = row.category === 'death' ? 'দোয়া' : 'লাইক';
   let likes = count('likes');
@@ -265,11 +280,10 @@ function card(row, showCategory) {
         contactLines(row)),
       tag, row.status === 'pending' && meta(row), ownerButtons(row));
   }
-  const video = /_video$/.test(row.category) && /^https:\/\//.test(row.details);
-  return h('div', {class:'card'},
+    return h('div', {class:'card'},
     row.photo && h('img', {class:'full', src:photoUrl(row.photo), alt:row.name, loading:'lazy'}),
     h('h4', {}, row.name),
-    video ? h('a', {class:'btn', href:row.details, target:'_blank', rel:'noopener noreferrer'}, 'ভিডিও দেখুন') : contactLines(row),
+    videoLinks(row), contactLines(row),
     tag, meta(row), social(row), ownerButtons(row));
 }
 
@@ -321,7 +335,7 @@ function home() {
     h('a', {class:'search', href:'#search'}, icon('search'), 'যা খুঁজছেন লিখুন'), notices, soon,
     h('a', {class:'melabar', href:'#mela'}, icon('party-popper'), 'আটাবাড়ী মিলনমেলা'),
     h('div', {class:'two'},
-      h('a', {href:'#c/gallery'}, icon('images'), 'গ্যালারি'),
+      h('a', {href:'#gallery'}, icon('images'), 'এক নজরে আটাবাড়ী'),
       h('a', {href:'#c/about'}, icon('info'), 'আটাবাড়ী পরিচিতি')),
     SECTIONS.map(([title, items]) => h('section', {}, h('h3', {}, title),
       h('div', {class:'grid'}, items.map(([id, name, ic]) => h('a', {class:'tile', href:'#c/' + id}, icon(ic), name))))),
@@ -345,7 +359,7 @@ function home() {
       }
     }
     notices.replaceChildren(...data.filter(r => r.category === 'notice').slice(0, 10).map(r =>
-      h('div', {class:'notice'}, icon('megaphone'), h('div', {}, h('strong', {}, r.name), r.details && h('p', {}, r.details),
+      h('div', {class:'notice'}, icon('megaphone'), h('div', {}, h('strong', {}, r.name), textOf(r) && h('p', {}, textOf(r)), videoLinks(r),
         owner() && h('a', {class:'btn', href:'#post/' + r.id}, 'পরিবর্তন')))));
   });
   list(q => q.eq('category', 'event').eq('status', 'approved').gte('event_date', today())).then(({data, error}) => {
@@ -398,6 +412,7 @@ function category(id) {
   if (id === 'weather') return weather();
   if (id === 'complaint') return complaint();
   if (id === 'donor') return donors();
+  if (id === 'gallery') return gallery();
   if (id === 'voter') return page('ভোটার তথ্য', h('div', {class:'card'},
     h('p', {}, 'মানুষের ব্যক্তিগত তথ্যের সুরক্ষার জন্য এই সাইটে ভোটার তালিকা রাখা হয় না।'),
     h('p', {}, 'নিজের জাতীয় পরিচয়পত্র সংক্রান্ত সেবার জন্য সরকারি সাইটে যান, অথবা উপজেলা নির্বাচন অফিসে যোগাযোগ করুন।'),
@@ -473,6 +488,41 @@ function complaint() {
   if (user) fill(box, ['complaint']);
 }
 
+function gallery() {
+  const box = h('div', {}), note = h('p', {class:'muted'}, 'লোড হচ্ছে…');
+  const more = h('button', {type:'button', class:'ghost', hidden:true}, 'আরও দেখুন');
+  const rows = [], my = draw, size = 20;
+  let from = 0, only = '';
+  const fits = r => !only || (only === 'photo' ? !!r.photo : videosOf(r).length > 0);
+  const paint = () => {
+    const shown = rows.filter(fits);
+    box.replaceChildren(...shown.map(r => card(r, true)));
+    note.textContent = shown.length ? '' : more.hidden ? 'এখনো কোনো ছবি বা ভিডিও নেই।' : 'আরও দেখতে নিচের বাটন চাপুন।';
+  };
+  const chips = [['','সব'],['photo','ছবি'],['video','ভিডিও']].map(([key, label]) =>
+    h('button', {type:'button', class:key ? 'ghost' : '', onclick:e => {
+      only = key;
+      chips.forEach(c => c.className = c === e.currentTarget ? '' : 'ghost');
+      paint();
+    }}, label));
+  const load = async () => {
+    more.disabled = true;
+    const { data, error } = await list(q => q.eq('status', 'approved')
+      .not('category', 'in', '(' + PRIVATE.join(',') + ')')
+      .or('photo.like.%/%,details.ilike.%youtu%,details.ilike.%facebook.com%,details.ilike.%fb.watch%')
+      .range(from, from + size - 1));
+    if (my !== draw) return;
+    more.disabled = false;
+    if (error) { note.textContent = 'তথ্য লোড করা যায়নি: ' + error.message; return; }
+    from += size;
+    rows.push(...data.filter(inGallery));
+    more.hidden = data.length < size;
+    paint();
+  };
+  more.onclick = load;
+  page('এক নজরে আটাবাড়ী', h('div', {class:'chips'}, chips), note, box, more);
+  load();
+}
 function search() {
   const input = h('input', {type:'search', id:'q', placeholder:'নাম, সেবা, ঠিকানা বা নম্বর লিখুন'});
   const box = h('div', {});
@@ -506,7 +556,7 @@ function post(id) {
   list(q => q.eq('id', id)).then(({data, error}) => {
     if (my !== draw) return;
     box.replaceChildren(error ? failed(error) : data[0] ? card(data[0], true) : h('p', {class:'card muted'}, 'পোস্টটি পাওয়া যায়নি।'));
-    if (data?.[0]?.status === 'approved' && SOCIAL.test(data[0].category)) comments(talk, data[0].id);
+    if (data?.[0]?.status === 'approved' && (SOCIAL.test(data[0].category) || inGallery(data[0]))) comments(talk, data[0].id);
   });
 }
 async function comments(box, id) {
@@ -657,11 +707,12 @@ function addForm(preset) {
   const kind = () => /^mela\d+_(\w+)$/.exec(cat.value)?.[1] || '';
   cat.value = cats.includes(preset) ? preset : '';
   const sync = () => {
-    const k = kind(), many = ['gallery','cover'].includes(cat.value) || k === 'photo', secret = cat.value === 'complaint';
+    const k = kind(), many = cat.value === 'cover' || k === 'photo', secret = cat.value === 'complaint';
     group.hidden = cat.value !== 'donor'; group.required = cat.value === 'donor';
     phone.hidden = address.hidden = !!k || cat.value === 'cover'; phone.required = cat.value === 'donor';
     date.hidden = committee.hidden = sponsor.hidden = k !== 'info';
-    video.hidden = k !== 'video'; video.required = k === 'video';
+    video.hidden = k === 'photo' || k === 'info' || (!k && (!cat.value || cat.value === 'cover' || PRIVATE.includes(cat.value))); video.required = k === 'video';
+    video.placeholder = k === 'video' ? 'YouTube বা Facebook ভিডিও লিংক' : 'ভিডিও লিংক (থাকলে): YouTube বা Facebook';
     details.hidden = k === 'photo' || k === 'video' || cat.value === 'cover';
     details.required = k === 'memory' || secret;
     details.placeholder = k === 'memory' ? 'আপনার স্মৃতি লিখুন' : HINT[cat.value] || 'বিস্তারিত';
@@ -685,14 +736,19 @@ function addForm(preset) {
     const tel = k ? '' : phone.value.trim();
     if (picked.length > 10) { say('একবারে ১০টার বেশি ছবি দেওয়া যাবে না।'); return; }
     if ((tel || picked.length) && !consent.checked) { say('নম্বর বা ছবি দিলে অনুমতির ঘরে টিক দিন।'); return; }
-    if (k === 'video' && !/^https:\/\/([\w-]+\.)*(youtube\.com|youtu\.be|facebook\.com|fb\.watch)\//.test(video.value.trim())) {
+    const link = video.hidden ? '' : video.value.trim();
+    if (link && !videosOf({category:'x_video', details:link}).includes(link)) {
       say('https দিয়ে শুরু YouTube বা Facebook-এর লিংক দিন।'); return;
     }
+    if (link && k !== 'video' && !videosOf({category:cat.value, details:link}).length) {
+      say('Facebook-এ ভিডিওর "Share" থেকে কপি করা লিংক দিন।'); return;
+    }
     let text = details.value.trim();
-    if (k === 'video') text = video.value.trim();
+    if (k === 'video') text = link;
     if (k === 'photo') text = '';
     if (k === 'info') text = [date.value.trim() && 'তারিখ: ' + date.value.trim(), committee.value.trim() && 'আয়োজক কমিটি:\n' + committee.value.trim(),
       sponsor.value.trim() && 'স্পন্সর:\n' + sponsor.value.trim(), text].filter(Boolean).join('\n\n');
+    if (link && k !== 'video') text = [text, link].filter(Boolean).join('\n');
     send.disabled = true;
     if (cat.value === 'cover') {
       const have = await db.from('entries').select('id').eq('category', 'cover').eq('status', 'approved');
@@ -713,7 +769,7 @@ function addForm(preset) {
         }
         const { error } = await db.from('entries').insert({
           category:cat.value, name:name.value.trim() || 'ছবি', phone:tel, address:k ? '' : address.value.trim(),
-          details:text, blood_group:cat.value === 'donor' ? group.value : '', photo:path,
+          details:done && link && k !== 'video' ? text.replace(link, '').trim() : text, blood_group:cat.value === 'donor' ? group.value : '', photo:path,
           consent:consent.checked, status:owner() && cat.value !== 'complaint' ? 'approved' : 'pending',
           event_date:when.hidden ? null : when.value || null
         });
@@ -809,7 +865,7 @@ function route(keepScroll) {
   draw++;
   $('drawer').hidden = true;
   const [name, arg] = location.hash.slice(1).split('/');
-  const pages = {c:() => category(arg), mela:() => mela(arg), search, post:() => post(arg), edit:() => editForm(arg), add:() => addForm(arg), somiti, settings, login, queue, contact:() => category('contact')};
+  const pages = {gallery, c:() => category(arg), mela:() => mela(arg), search, post:() => post(arg), edit:() => editForm(arg), add:() => addForm(arg), somiti, settings, login, queue, contact:() => category('contact')};
   (pages[name] || home)();
   [...$('nav').children].forEach(a => a.classList.toggle('on', a.hash === '#' + (pages[name] ? name : 'home')));
   if (keepScroll !== true) scrollTo(0, 0);
