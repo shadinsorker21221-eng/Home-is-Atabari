@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f6b4f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Home Is Atabari</title>
 <meta name="description" content="আটাবাড়ী, শাহবাজপুর, জামালপুর সদর: নোটিশ, রক্তদাতা, জরুরি নম্বর ও স্থানীয় সেবা">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Lobster+Two:wght@700&display=swap">
@@ -17,7 +20,7 @@ a{color:var(--main)}
 svg{width:24px;height:24px;flex:none}
 .wrap{max-width:640px;margin:auto;padding:0 14px}
 .hero{position:relative;overflow:hidden;min-height:290px;max-width:640px;margin:auto;border-radius:0 0 28px 28px;color:#fff;text-align:center;background:linear-gradient(#0a3944,#17705f 55%,#e8b64a);display:flex;flex-direction:column;justify-content:center;padding:56px 12px 72px}
-.hero .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1s}.hero .photo.off{opacity:0}.eng{margin-top:8px}.cmt{border-top:1px solid var(--line);padding:6px 0;overflow-wrap:anywhere}
+.hero .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero .shade{position:absolute;inset:0;background:linear-gradient(#0006,#0003 50%,#0008)}
 .hero .land{position:absolute;left:0;bottom:0;width:100%;height:76px}
 .hero .sun{position:absolute;right:28px;bottom:18px;width:64px;height:64px;border-radius:50%;background:#ffd45c;box-shadow:0 0 40px 14px #ffd45c66;animation:sunrise 2.5s ease-out both}
@@ -75,6 +78,17 @@ nav.bottom a.on{background:var(--soft);color:var(--main);font-weight:600}
 .drawer div{background:var(--card);width:min(270px,80%);height:100%;padding:calc(20px + env(safe-area-inset-top)) 14px;animation:slide .25s both}
 .drawer a,.drawer button{display:flex;gap:12px;align-items:center;width:100%;margin:0;padding:12px 6px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--fg);text-decoration:none}
 #toast{position:fixed;left:14px;right:14px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:30;max-width:612px;margin:auto;background:#11241b;color:#fff;border:1px solid #fff3;border-radius:12px;padding:10px 14px}
+.search{display:flex;align-items:center;gap:10px;margin-top:14px;padding:11px 16px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--muted);text-decoration:none}
+.countdown{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:12px 16px;border-radius:18px;background:var(--main);color:var(--on);text-decoration:none}
+.countdown b{font-size:1.6rem;white-space:nowrap}
+.hero .photo{transition:opacity 1s}
+.hero .photo.hide{opacity:0}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;border-top:1px solid var(--line);margin-top:8px;padding-top:4px}
+.actions .btn,.actions button{font-size:.85rem;padding:4px 12px}
+.comment{background:var(--soft);border-radius:12px;padding:8px 12px;margin-top:8px}
+.times div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.temp{font-size:2.6rem;font-weight:700;color:var(--main)}
+a.btn.ghost{background:transparent;color:var(--main)}
 @keyframes write{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% -5% -20% 0)}}
 @keyframes hop{50%{transform:translateY(-12px) rotate(-6deg)}}
 @keyframes glow{10%{text-shadow:0 0 6px #fff,0 0 18px #ffd45c}25%{text-shadow:0 2px 10px #0009}}
@@ -95,34 +109,46 @@ nav.bottom a.on{background:var(--soft);color:var(--main);font-weight:600}
 <div class="drawer" id="drawer" hidden><div>
   <a href="#login"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg>অ্যাডমিন লগইন</a>
   <button type="button" id="share"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></svg>শেয়ার</button>
-  <button type="button" id="install">📲 হোম স্ক্রিনে যোগ করুন</button>
+  <a href="#search"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>সার্চ</a>
+  <a href="#c/complaint"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>অভিযোগ ও পরামর্শ</a>
+  <button type="button" id="install"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>অ্যাপ ইনস্টল</button>
   <a href="#contact"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>যোগাযোগ</a>
 </div></div>
 <div id="toast" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js"></script>
 <script>
 const URL_ = 'https://qhrwamwbzomljpetcbjv.supabase.co';
 const db = window.supabase?.createClient(URL_, 'sb_publishable_9neUyNuSQS7kefBQrO9kNA_Pw8jxQVO');
 const PHONE_DOMAIN = '@shadinsorker21221-eng.github.io';
-const ICON = {"ambulance": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M10 10H6\" /><path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14\" /><path d=\"M8 8v4\" /><path d=\"M9 18h6\" /><circle cx=\"17\" cy=\"18\" r=\"2\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /></svg>", "arrow-left": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" /></svg>", "banknote": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /><circle cx=\"12\" cy=\"12\" r=\"2\" /><path d=\"M6 12h.01M18 12h.01\" /></svg>", "book-open": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 7v14\" /><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" /></svg>", "bus": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M8 6v6\" /><path d=\"M15 6v6\" /><path d=\"M2 12h19.6\" /><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /><path d=\"M9 18h5\" /><circle cx=\"16\" cy=\"18\" r=\"2\" /></svg>", "car": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\" /><circle cx=\"7\" cy=\"17\" r=\"2\" /><path d=\"M9 17h6\" /><circle cx=\"17\" cy=\"17\" r=\"2\" /></svg>", "car-taxi-front": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M10 2h4\" /><path d=\"m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8\" /><path d=\"M7 14h.01\" /><path d=\"M17 14h.01\" /><rect width=\"18\" height=\"8\" x=\"3\" y=\"10\" rx=\"2\" /><path d=\"M5 18v2\" /><path d=\"M19 18v2\" /></svg>", "droplet": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\" /></svg>", "flame": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\" /></svg>", "globe": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /><path d=\"M2 12h20\" /></svg>", "handshake": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m11 17 2 2a1 1 0 1 0 3-3\" /><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\" /><path d=\"m21 3 1 11h-2\" /><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\" /><path d=\"M3 4h8\" /></svg>", "heart": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" /></svg>", "hospital": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 6v4\" /><path d=\"M14 14h-4\" /><path d=\"M14 18h-4\" /><path d=\"M14 8h-4\" /><path d=\"M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2\" /><path d=\"M18 22V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v18\" /></svg>", "images": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M18 22H4a2 2 0 0 1-2-2V6\" /><path d=\"m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18\" /><circle cx=\"12\" cy=\"8\" r=\"2\" /><rect width=\"16\" height=\"16\" x=\"6\" y=\"2\" rx=\"2\" /></svg>", "info": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" /></svg>", "landmark": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><line x1=\"3\" x2=\"21\" y1=\"22\" y2=\"22\" /><line x1=\"6\" x2=\"6\" y1=\"18\" y2=\"11\" /><line x1=\"10\" x2=\"10\" y1=\"18\" y2=\"11\" /><line x1=\"14\" x2=\"14\" y1=\"18\" y2=\"11\" /><line x1=\"18\" x2=\"18\" y1=\"18\" y2=\"11\" /><polygon points=\"12 2 20 7 4 7\" /></svg>", "layout-grid": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" /></svg>", "megaphone": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m3 11 18-5v12L3 14v-3z\" /><path d=\"M11.6 16.8a3 3 0 1 1-5.8-1.6\" /></svg>", "menu": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\" /><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\" /><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\" /></svg>", "mic": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\" /><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /><line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\" /></svg>", "moon-star": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9\" /><path d=\"M20 3v4\" /><path d=\"M22 5h-4\" /></svg>", "newspaper": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2\" /><path d=\"M18 14h-8\" /><path d=\"M15 18h-5\" /><path d=\"M10 6h8v4h-8V6Z\" /></svg>", "party-popper": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M5.8 11.3 2 22l10.7-3.79\" /><path d=\"M4 3h.01\" /><path d=\"M22 8h.01\" /><path d=\"M15 2h.01\" /><path d=\"M22 20h.01\" /><path d=\"m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10\" /><path d=\"m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17\" /><path d=\"m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7\" /><path d=\"M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z\" /></svg>", "paw-print": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"11\" cy=\"4\" r=\"2\" /><circle cx=\"18\" cy=\"8\" r=\"2\" /><circle cx=\"20\" cy=\"16\" r=\"2\" /><path d=\"M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z\" /></svg>", "pill": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z\" /><path d=\"m8.5 8.5 7 7\" /></svg>", "school": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M14 22v-4a2 2 0 1 0-4 0v4\" /><path d=\"m18 10 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7.382a1 1 0 0 1 .553-.894L6 10\" /><path d=\"M18 5v17\" /><path d=\"m4 6 7.106-3.553a2 2 0 0 1 1.788 0L20 6\" /><path d=\"M6 5v17\" /><circle cx=\"12\" cy=\"9\" r=\"2\" /></svg>", "shield": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /></svg>", "siren": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M7 18v-6a5 5 0 1 1 10 0v6\" /><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\" /><path d=\"M21 12h1\" /><path d=\"M18.5 4.5 18 5\" /><path d=\"M2 12h1\" /><path d=\"M12 2v1\" /><path d=\"m4.929 4.929.707.707\" /><path d=\"M12 12v6\" /></svg>", "stethoscope": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M11 2v2\" /><path d=\"M5 2v2\" /><path d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\" /><path d=\"M8 15a6 6 0 0 0 12 0v-3\" /><circle cx=\"20\" cy=\"10\" r=\"2\" /></svg>", "store": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7\" /><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\" /><path d=\"M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4\" /><path d=\"M2 7h20\" /><path d=\"M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7\" /></svg>", "train-front": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\" /><path d=\"m9 15-1-1\" /><path d=\"m15 15 1-1\" /><path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\" /><path d=\"m8 19-2 3\" /><path d=\"m16 19 2 3\" /></svg>", "truck": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /><path d=\"M15 18H9\" /><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\" /><circle cx=\"17\" cy=\"18\" r=\"2\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /></svg>", "user": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /><circle cx=\"12\" cy=\"7\" r=\"4\" /></svg>", "utensils": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /><path d=\"M7 2v20\" /><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" /></svg>", "vote": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m9 12 2 2 4-4\" /><path d=\"M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z\" /><path d=\"M22 19H2\" /></svg>", "wrench": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\" /></svg>", "zap": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" /></svg>"};
+const ICON = {"ambulance": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M10 10H6\" /><path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14\" /><path d=\"M8 8v4\" /><path d=\"M9 18h6\" /><circle cx=\"17\" cy=\"18\" r=\"2\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /></svg>", "arrow-left": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" /></svg>", "award": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" /><circle cx=\"12\" cy=\"8\" r=\"6\" /></svg>", "banknote": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /><circle cx=\"12\" cy=\"12\" r=\"2\" /><path d=\"M6 12h.01M18 12h.01\" /></svg>", "bell": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" /></svg>", "book-open": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 7v14\" /><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" /></svg>", "briefcase": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\" /><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" /></svg>", "bus": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M8 6v6\" /><path d=\"M15 6v6\" /><path d=\"M2 12h19.6\" /><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /><path d=\"M9 18h5\" /><circle cx=\"16\" cy=\"18\" r=\"2\" /></svg>", "calendar-days": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M8 2v4\" /><path d=\"M16 2v4\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /><path d=\"M3 10h18\" /><path d=\"M8 14h.01\" /><path d=\"M12 14h.01\" /><path d=\"M16 14h.01\" /><path d=\"M8 18h.01\" /><path d=\"M12 18h.01\" /><path d=\"M16 18h.01\" /></svg>", "car": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\" /><circle cx=\"7\" cy=\"17\" r=\"2\" /><path d=\"M9 17h6\" /><circle cx=\"17\" cy=\"17\" r=\"2\" /></svg>", "car-taxi-front": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M10 2h4\" /><path d=\"m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8\" /><path d=\"M7 14h.01\" /><path d=\"M17 14h.01\" /><rect width=\"18\" height=\"8\" x=\"3\" y=\"10\" rx=\"2\" /><path d=\"M5 18v2\" /><path d=\"M19 18v2\" /></svg>", "clock": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"12\" cy=\"12\" r=\"10\" /><polyline points=\"12 6 12 12 16 14\" /></svg>", "cloud-sun": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 2v2\" /><path d=\"m4.93 4.93 1.41 1.41\" /><path d=\"M20 12h2\" /><path d=\"m19.07 4.93-1.41 1.41\" /><path d=\"M15.947 12.65a4 4 0 0 0-5.925-4.128\" /><path d=\"M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z\" /></svg>", "droplet": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\" /></svg>", "flame": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\" /></svg>", "flower-2": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1\" /><circle cx=\"12\" cy=\"8\" r=\"2\" /><path d=\"M12 10v12\" /><path d=\"M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z\" /><path d=\"M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z\" /></svg>", "globe": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /><path d=\"M2 12h20\" /></svg>", "graduation-cap": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\" /><path d=\"M22 10v6\" /><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\" /></svg>", "hand-helping": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M11 12h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 14\" /><path d=\"m7 18 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\" /><path d=\"m2 13 6 6\" /></svg>", "handshake": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m11 17 2 2a1 1 0 1 0 3-3\" /><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\" /><path d=\"m21 3 1 11h-2\" /><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\" /><path d=\"M3 4h8\" /></svg>", "heart": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" /></svg>", "hospital": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 6v4\" /><path d=\"M14 14h-4\" /><path d=\"M14 18h-4\" /><path d=\"M14 8h-4\" /><path d=\"M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2\" /><path d=\"M18 22V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v18\" /></svg>", "images": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M18 22H4a2 2 0 0 1-2-2V6\" /><path d=\"m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18\" /><circle cx=\"12\" cy=\"8\" r=\"2\" /><rect width=\"16\" height=\"16\" x=\"6\" y=\"2\" rx=\"2\" /></svg>", "info": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" /></svg>", "landmark": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><line x1=\"3\" x2=\"21\" y1=\"22\" y2=\"22\" /><line x1=\"6\" x2=\"6\" y1=\"18\" y2=\"11\" /><line x1=\"10\" x2=\"10\" y1=\"18\" y2=\"11\" /><line x1=\"14\" x2=\"14\" y1=\"18\" y2=\"11\" /><line x1=\"18\" x2=\"18\" y1=\"18\" y2=\"11\" /><polygon points=\"12 2 20 7 4 7\" /></svg>", "layout-grid": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" /></svg>", "megaphone": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m3 11 18-5v12L3 14v-3z\" /><path d=\"M11.6 16.8a3 3 0 1 1-5.8-1.6\" /></svg>", "menu": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\" /><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\" /><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\" /></svg>", "message-square": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\" /></svg>", "mic": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\" /><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /><line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\" /></svg>", "moon": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" /></svg>", "moon-star": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9\" /><path d=\"M20 3v4\" /><path d=\"M22 5h-4\" /></svg>", "newspaper": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2\" /><path d=\"M18 14h-8\" /><path d=\"M15 18h-5\" /><path d=\"M10 6h8v4h-8V6Z\" /></svg>", "party-popper": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M5.8 11.3 2 22l10.7-3.79\" /><path d=\"M4 3h.01\" /><path d=\"M22 8h.01\" /><path d=\"M15 2h.01\" /><path d=\"M22 20h.01\" /><path d=\"m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10\" /><path d=\"m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17\" /><path d=\"m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7\" /><path d=\"M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z\" /></svg>", "paw-print": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"11\" cy=\"4\" r=\"2\" /><circle cx=\"18\" cy=\"8\" r=\"2\" /><circle cx=\"20\" cy=\"16\" r=\"2\" /><path d=\"M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z\" /></svg>", "pill": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z\" /><path d=\"m8.5 8.5 7 7\" /></svg>", "school": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M14 22v-4a2 2 0 1 0-4 0v4\" /><path d=\"m18 10 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7.382a1 1 0 0 1 .553-.894L6 10\" /><path d=\"M18 5v17\" /><path d=\"m4 6 7.106-3.553a2 2 0 0 1 1.788 0L20 6\" /><path d=\"M6 5v17\" /><circle cx=\"12\" cy=\"9\" r=\"2\" /></svg>", "search": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"11\" cy=\"11\" r=\"8\" /><path d=\"m21 21-4.3-4.3\" /></svg>", "search-x": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m13.5 8.5-5 5\" /><path d=\"m8.5 8.5 5 5\" /><circle cx=\"11\" cy=\"11\" r=\"8\" /><path d=\"m21 21-4.3-4.3\" /></svg>", "shield": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /></svg>", "shopping-basket": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m15 11-1 9\" /><path d=\"m19 11-4-7\" /><path d=\"M2 11h20\" /><path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\" /><path d=\"M4.5 15.5h15\" /><path d=\"m5 11 4-7\" /><path d=\"m9 11 1 9\" /></svg>", "siren": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M7 18v-6a5 5 0 1 1 10 0v6\" /><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\" /><path d=\"M21 12h1\" /><path d=\"M18.5 4.5 18 5\" /><path d=\"M2 12h1\" /><path d=\"M12 2v1\" /><path d=\"m4.929 4.929.707.707\" /><path d=\"M12 12v6\" /></svg>", "sprout": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M7 20h10\" /><path d=\"M10 20c5.5-2.5.8-6.4 3-10\" /><path d=\"M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z\" /><path d=\"M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z\" /></svg>", "stethoscope": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M11 2v2\" /><path d=\"M5 2v2\" /><path d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\" /><path d=\"M8 15a6 6 0 0 0 12 0v-3\" /><circle cx=\"20\" cy=\"10\" r=\"2\" /></svg>", "store": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7\" /><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\" /><path d=\"M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4\" /><path d=\"M2 7h20\" /><path d=\"M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7\" /></svg>", "train-front": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\" /><path d=\"m9 15-1-1\" /><path d=\"m15 15 1-1\" /><path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\" /><path d=\"m8 19-2 3\" /><path d=\"m16 19 2 3\" /></svg>", "trophy": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\" /><path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\" /><path d=\"M4 22h16\" /><path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\" /><path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\" /><path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\" /></svg>", "truck": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /><path d=\"M15 18H9\" /><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\" /><circle cx=\"17\" cy=\"18\" r=\"2\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /></svg>", "user": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /><circle cx=\"12\" cy=\"7\" r=\"4\" /></svg>", "utensils": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /><path d=\"M7 2v20\" /><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" /></svg>", "vote": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m9 12 2 2 4-4\" /><path d=\"M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z\" /><path d=\"M22 19H2\" /></svg>", "wrench": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\" /></svg>", "zap": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" /></svg>"};
 const GROUPS = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
 const SECTIONS = [
   ['জরুরি', [['numbers','জরুরি নম্বর','siren'],['donor','রক্তদাতা','droplet'],['police','থানা পুলিশ','shield'],['fire','ফায়ার সার্ভিস','flame'],['ambulance','অ্যাম্বুলেন্স','ambulance'],['journalist','সাংবাদিক','mic'],['govt','সরকারি সেবা','landmark']]],
-  ['খবর ও বিজ্ঞপ্তি', [['news_atabari','আটাবাড়ীর খবর','newspaper'],['news_jamalpur','জামালপুরের খবর','globe'],['lost','হারানো বিজ্ঞপ্তি','megaphone'],['achiever','কৃতি সন্তান','user'],['job','চাকরির খবর','banknote'],['complaint','অভিযোগ ও পরামর্শ','info']]],
-  ['ধর্মীয়', [['prayer','নামাজের সময়','moon-star'],['ramadan','সেহরি-ইফতার','moon-star'],['eid','ঈদের জামাত','moon-star'],['iftar','ইফতার তালিকা','utensils'],['mahfil','মাহফিল','mic']]],
-  ['শিক্ষা ও খেলা', [['results','ফলাফল','school'],['school_notice','স্কুল-কলেজ নোটিশ','megaphone'],['sports','খেলাধুলা','party-popper']]],
-  ['কৃষি ও এলাকা', [['agri','কৃষি তথ্য ও অফিস','truck'],['hat','হাট-বাজারের দিন','store'],['volunteer','স্বেচ্ছাসেবী সংগঠন','handshake']]],
+  ['খবর ও বিজ্ঞপ্তি', [['news_atabari','আটাবাড়ীর খবর','newspaper'],['news_jamalpur','জামালপুরের খবর','globe'],['death','শোক সংবাদ','flower-2'],['lost','হারানো বিজ্ঞপ্তি','search-x'],['achiever','কৃতী সন্তান','award'],['job','চাকরির খবর','briefcase'],['event','অনুষ্ঠান','calendar-days']]],
+  ['ধর্মীয়', [['prayer','নামাজের সময়','clock'],['ramadan','রমজান ও ঈদ','moon'],['mahfil','মাহফিল','megaphone']]],
+  ['শিক্ষা ও খেলা', [['school_notice','স্কুল-কলেজ নোটিশ','bell'],['results','পরীক্ষার ফল','graduation-cap'],['sports','খেলাধুলা','trophy']]],
+  ['কৃষি ও এলাকা', [['krishi','কৃষি তথ্য','sprout'],['haat','হাট-বাজার','shopping-basket'],['weather','আবহাওয়া','cloud-sun'],['volunteer','স্বেচ্ছাসেবী সংগঠন','hand-helping'],['complaint','অভিযোগ ও পরামর্শ','message-square']]],
   ['প্রতিষ্ঠান', [['school','স্কুল','school'],['madrasa','মাদ্রাসা','book-open'],['mosque','মসজিদ','moon-star']]],
   ['এলাকা সেবা', [['vehicle','গাড়ি','car'],['auto','অটো','car-taxi-front'],['mistri','মিস্ত্রি','wrench'],['shop','দোকান','store']]],
   ['জামালপুর জেলা সেবা', [['hospital','হাসপাতাল','hospital'],['doctor','ডাক্তার','stethoscope'],['vet','পশু ডাক্তার','paw-print'],['pharmacy','ফার্মেসি','pill'],['bus','বাস','bus'],['train','ট্রেন','train-front'],['ghotok','বিয়ের ঘটক','heart'],['restaurant','রেস্টুরেন্ট','utensils'],['courier','কুরিয়ার','truck'],['bank','ব্যাংক','banknote'],['electric','বিদ্যুৎ অফিস','zap'],['other','অন্যান্য','layout-grid'],['voter','ভোটার তথ্য','vote']]]
 ];
-const EXTRA = {event:'অনুষ্ঠান (কাউন্টডাউন)', gallery:'গ্যালারি', about:'পরিচিতি', contact:'যোগাযোগ', notice:'নোটিশ', cover:'হোম পেজের ছবি',
-  somiti_about:'সমিতির পরিচিতি', somiti_committee:'সমিতির কমিটি', somiti_notice:'সমিতির নোটিশ', somiti_contact:'সমিতির যোগাযোগ'};
-const OFFICIAL = ['event','ramadan','eid','iftar','notice','cover','about','contact','somiti_about','somiti_committee','somiti_notice','somiti_contact'];
+const EXTRA = {gallery:'গ্যালারি', about:'পরিচিতি', contact:'যোগাযোগ', notice:'নোটিশ', cover:'হোম পেজের ছবি',
+  somiti_about:'সমিতির পরিচিতি', somiti_committee:'সমিতির কমিটি', somiti_notice:'সমিতির নোটিশ', somiti_contact:'সমিতির যোগাযোগ',
+  sehri:'সেহরি ও ইফতারের সময়সূচি', eid:'ঈদের নামাজ', iftar_host:'ইফতার করানোর তালিকা'};
+const OFFICIAL = ['notice','cover','about','contact','somiti_about','somiti_committee','somiti_notice','somiti_contact','sehri','eid','iftar_host','event'];
 const NAMES = {...EXTRA};
 SECTIONS.forEach(s => s[1].forEach(c => NAMES[c[0]] = c[1]));
-const NOFORM = ['numbers','voter'];
+const NOFORM = ['numbers','voter','prayer','ramadan','results','weather'];
+const SOCIAL = /^(notice|news_atabari|news_jamalpur|death|lost|achiever|job|event|mahfil|school_notice|sports|volunteer|gallery|haat|krishi|mela\d+_(photo|memory))$/;
+const DATED = {donor:'শেষ রক্তদানের তারিখ (থাকলে)', event:'অনুষ্ঠানের তারিখ', sehri:'তারিখ', iftar_host:'ইফতারের তারিখ', eid:'ঈদের তারিখ', mahfil:'মাহফিলের তারিখ', death:'জানাজার তারিখ', lost:'হারানোর তারিখ'};
+const HINT = {death:'বয়স, জানাজার সময় ও স্থান', lost:'কী বা কে হারিয়েছে, কোথায়, চেনার উপায়', sehri:'যেমন: সেহরির শেষ সময় ৫:০০, ইফতার ৬:১০',
+  eid:'কোন ঈদ, জামাতের সময় ও স্থান', iftar_host:'কোথায় ইফতার হবে', haat:'কোন কোন দিন হাট বসে', complaint:'আপনার অভিযোগ বা পরামর্শ লিখুন',
+  job:'পদ, যোগ্যতা, আবেদনের শেষ তারিখ', achiever:'কী অর্জন করেছেন', event:'সময় ও স্থান'};
+const bnDate = d => new Date(d + (d.length === 10 ? 'T00:00:00' : '')).toLocaleDateString('bn-BD', {day:'numeric', month:'long', year:'numeric'});
+const today = () => new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Dhaka'});
+const siteUrl = () => location.href.split('#')[0];
 const SEASONS = Math.max(6, new Date().getFullYear() - 2020);
 const MELA = {info:'তথ্য', photo:'ছবি', video:'ভিডিও', memory:'স্মৃতি'};
 for (let n = 1; n <= SEASONS; n++) Object.entries(MELA).forEach(([k, v]) => NAMES['mela' + n + '_' + k] = 'মিলনমেলা Season ' + n + ': ' + v);
@@ -151,7 +177,7 @@ const owner = () => role === 'owner';
 
 async function list(filter) {
   if (!db) return {data:[], error:{message:'ইন্টারনেট সংযোগ দেখে পেজটি রিফ্রেশ করুন'}};
-  return filter(db.from('entries').select('*')).order('created_at', {ascending:false});
+  return filter(db.from('entries').select('*, likes(count), comments(count)')).order('created_at', {ascending:false});
 }
 function failed(error) { return h('p', {class:'card muted'}, 'তথ্য লোড করা যায়নি: ' + error.message); }
 function empty(cat) {
@@ -161,7 +187,9 @@ function empty(cat) {
 }
 
 function ownerButtons(row) {
-  if (!owner()) return null;
+  const mine = user && row.added_by === user.id;
+  const edit = (owner() || mine) && row.category !== 'complaint' && h('a', {class:'btn ghost', href:'#edit/' + row.id}, 'এডিট');
+  if (!owner()) return edit || null;
   const run = async (button, job) => {
     button.disabled = true;
     const { error } = await job();
@@ -169,12 +197,8 @@ function ownerButtons(row) {
     route(true);
   };
   return h('div', {},
-    h('button', {type:'button', class:'ghost', onclick:e => run(e.currentTarget, async () => {
-      const n = prompt('নাম/শিরোনাম', row.name); if (n == null) return {};
-      const d = prompt('বিস্তারিত', row.details || ''); if (d == null) return {};
-      return db.from('entries').update({name:n.trim() || row.name, details:d}).eq('id', row.id);
-    })}, 'সম্পাদনা'),
-    row.status === 'pending' && h('button', {type:'button', onclick:e => run(e.currentTarget, () => db.from('entries').update({status:'approved'}).eq('id', row.id))}, 'অনুমোদন'),
+    edit,
+    row.status === 'pending' && row.category !== 'complaint' && h('button', {type:'button', onclick:e => run(e.currentTarget, () => db.from('entries').update({status:'approved'}).eq('id', row.id))}, 'অনুমোদন'),
     h('button', {type:'button', class:'danger', onclick:e => {
       if (!confirm('"' + row.name + '" মুছবেন?')) return;
       run(e.currentTarget, async () => {
@@ -186,53 +210,48 @@ function ownerButtons(row) {
 }
 
 function meta(row) {
-  const parts = [new Date(row.created_at).toLocaleDateString('bn-BD'), row.by_name, row.status === 'pending' && 'অনুমোদনের অপেক্ষায়'];
+  const parts = [bnDate(row.created_at), row.by_name, row.status === 'pending' && row.category !== 'complaint' && 'অনুমোদনের অপেক্ষায়'];
   return h('p', {class:'muted'}, parts.filter(Boolean).join(' · '));
 }
 function contactLines(row) {
   return [
+    row.event_date && h('p', {}, (row.category === 'donor' ? 'শেষ রক্তদান: ' : 'তারিখ: ') + bnDate(row.event_date)),
     row.phone && h('p', {}, 'নম্বর: ', h('a', {href:'tel:' + row.phone.replace(/[^\d+]/g, '')}, row.phone)),
     row.address && h('p', {}, 'ঠিকানা: ' + row.address),
     row.details && h('p', {}, row.details)
   ];
 }
-const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
-function donorHint(row) {
-  const m = /শেষ রক্তদান: (\d{4}-\d\d-\d\d)/.exec(row.details || '');
-  if (!m) return 'চাপ দিলে নম্বর ও ঠিকানা';
-  const d = Math.floor((Date.now() - new Date(m[1])) / 864e5);
-  return d >= 90 ? 'রক্ত দিতে পারবেন (শেষ দান ' + bn(d) + ' দিন আগে)' : 'শেষ দান ' + bn(d) + ' দিন আগে';
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); say('লিংক কপি হয়েছে।'); } catch { say(text); }
 }
-const ENGAGE = ['news_atabari','news_jamalpur','lost','achiever','job','sports','school_notice','mahfil','gallery'];
-function engage(row) {
-  const id = String(row.id); let liked = false, count = 0;
+function shareRow(row) {
+  const url = siteUrl() + '#post/' + row.id;
+  return [
+    h('a', {class:'btn ghost', target:'_blank', rel:'noopener', href:'https://wa.me/?text=' + encodeURIComponent(row.name + '\n' + url)}, 'WhatsApp'),
+    h('a', {class:'btn ghost', target:'_blank', rel:'noopener', href:'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url)}, 'Facebook'),
+    h('button', {type:'button', class:'ghost', onclick:() => copy(url)}, 'কপি')
+  ];
+}
+function social(row) {
+  if (row.status !== 'approved' || !SOCIAL.test(row.category)) return null;
+  const count = k => row[k]?.[0]?.count || 0;
+  const word = row.category === 'death' ? 'দোয়া' : 'লাইক';
+  let likes = count('likes');
   const like = h('button', {type:'button', class:'ghost', onclick:async () => {
-    if (!user) { say('লাইক দিতে লগইন করুন।'); return; }
-    const r = liked ? await db.from('likes').delete().eq('entry_id', id).eq('user_id', user.id) : await db.from('likes').insert({entry_id:id});
-    if (r.error) { say('হয়নি: ' + r.error.message); return; }
-    liked = !liked; count += liked ? 1 : -1; paint();
-  }});
-  const paint = () => like.textContent = (liked ? '♥ ' : '♡ ') + bn(count);
-  paint();
-  db.from('likes').select('user_id').eq('entry_id', id).then(({data}) => { if (data) { count = data.length; liked = !!user && data.some(x => x.user_id === user.id); paint(); } });
-  const body = h('input', {placeholder:'মন্তব্য লিখুন', maxlength:500}), items = h('div', {}), cm = h('div', {hidden:true});
-  const load = async () => {
-    const { data, error } = await db.from('comments').select('*').eq('entry_id', id).order('created_at');
-    items.replaceChildren(...(error ? [h('p', {class:'muted'}, 'মন্তব্য লোড হয়নি')] : (data || []).map(c => h('div', {class:'cmt'}, h('strong', {}, c.name || 'অতিথি'), ' ', c.body,
-      owner() && h('button', {type:'button', class:'danger', onclick:async () => { await db.from('comments').delete().eq('id', c.id); load(); }}, 'মুছুন')))));
-  };
-  cm.append(items, body, h('button', {type:'button', onclick:async () => {
-    if (!user) { say('মন্তব্য করতে লগইন করুন।'); return; }
-    const t = body.value.trim(); if (!t) return;
-    const { error } = await db.from('comments').insert({entry_id:id, body:t, name:user.user_metadata?.name || ''});
-    if (error) { say('হয়নি: ' + error.message); return; }
-    body.value = ''; load();
-  }}, 'পাঠান'));
-  const u = location.href.split('#')[0] + '#c/' + row.category;
-  return h('div', {class:'eng'}, like,
-    h('button', {type:'button', class:'ghost', onclick:() => { cm.hidden = !cm.hidden; if (!cm.hidden) load(); }}, 'মন্তব্য'),
-    h('a', {class:'btn ghost', target:'_blank', rel:'noopener', href:'https://wa.me/?text=' + encodeURIComponent(row.name + ' ' + u)}, 'WhatsApp'),
-    h('a', {class:'btn ghost', target:'_blank', rel:'noopener', href:'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u)}, 'Facebook'), cm);
+    if (!user) { location.hash = '#login'; return; }
+    like.disabled = true;
+    let res = await db.from('likes').insert({entry_id:row.id});
+    if (!res.error) likes++;
+    else if (res.error.code === '23505') {
+      res = await db.from('likes').delete().eq('entry_id', row.id).eq('user_id', user.id);
+      if (!res.error) likes--;
+    }
+    if (res.error) say('হয়নি: ' + res.error.message);
+    like.textContent = word + ' ' + likes.toLocaleString('bn-BD'); like.disabled = false;
+  }}, word + ' ' + likes.toLocaleString('bn-BD'));
+  return h('div', {class:'actions'}, like,
+    h('a', {class:'btn ghost', href:'#post/' + row.id}, 'মন্তব্য ' + count('comments').toLocaleString('bn-BD')),
+    shareRow(row));
 }
 function card(row, showCategory) {
   const tag = showCategory && h('p', {class:'muted'}, 'বিভাগ: ' + (NAMES[row.category] || row.category));
@@ -241,20 +260,17 @@ function card(row, showCategory) {
       h('details', {},
         h('summary', {class:'person'},
           row.photo ? h('img', {class:'avatar', src:photoUrl(row.photo), alt:'', loading:'lazy'}) : h('span', {class:'avatar'}, icon('user')),
-          h('div', {}, h('h4', {}, row.name), h('span', {class:'muted'}, donorHint(row))),
+          h('div', {}, h('h4', {}, row.name), h('span', {class:'muted'}, row.event_date ? 'শেষ রক্তদান: ' + bnDate(row.event_date) : 'চাপ দিলে নম্বর ও ঠিকানা')),
           h('span', {class:'badge'}, row.blood_group)),
         contactLines(row)),
       tag, row.status === 'pending' && meta(row), ownerButtons(row));
   }
-  if (/_video$/.test(row.category)) {
-    return h('div', {class:'card'}, h('h4', {}, row.name),
-      /^https:\/\//.test(row.details) ? h('a', {class:'btn', href:row.details, target:'_blank', rel:'noopener noreferrer'}, 'ভিডিও দেখুন') : h('p', {}, row.details),
-      tag, meta(row), ownerButtons(row));
-  }
+  const video = /_video$/.test(row.category) && /^https:\/\//.test(row.details);
   return h('div', {class:'card'},
     row.photo && h('img', {class:'full', src:photoUrl(row.photo), alt:row.name, loading:'lazy'}),
-    h('h4', {}, row.name), contactLines(row), tag, meta(row), ownerButtons(row),
-    ENGAGE.includes(row.category) && row.status === 'approved' && engage(row));
+    h('h4', {}, row.name),
+    video ? h('a', {class:'btn', href:row.details, target:'_blank', rel:'noopener noreferrer'}, 'ভিডিও দেখুন') : contactLines(row),
+    tag, meta(row), social(row), ownerButtons(row));
 }
 
 function page(title, ...body) {
@@ -291,57 +307,6 @@ function title() {
   return el;
 }
 
-function prayerTimes(d) {
-  const lat = 24.92, lng = 89.94, tz = 6, R = Math.PI / 180;
-  const jd = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 2440588 - lng / 360;
-  const n = jd - 2451545, L = ((280.46 + 0.9856474 * n) % 360 + 360) % 360, g = (357.528 + 0.9856003 * n) * R;
-  const lam = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * R, eps = 23.439 * R;
-  const dec = Math.asin(Math.sin(eps) * Math.sin(lam));
-  const ra = ((Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)) / R % 360) + 360) % 360 / 15;
-  const eqt = ((L / 15 - ra + 12) % 24 + 24) % 24 - 12, noon = 12 + tz - lng / 15 - eqt;
-  const ang = a => Math.acos((Math.sin(a * R) - Math.sin(lat * R) * Math.sin(dec)) / (Math.cos(lat * R) * Math.cos(dec))) / R / 15;
-  const asr = ang(Math.atan(1 / (2 + Math.tan(Math.abs(lat * R - dec)))) / R);
-  return [['ফজর', noon - ang(-18)], ['সূর্যোদয়', noon - ang(-.833)], ['যোহর', noon + .035], ['আসর', noon + asr], ['মাগরিব', noon + ang(-.833) + .03], ['এশা', noon + ang(-18)]];
-}
-function prayerCard() {
-  const fmt = x => { let H = Math.floor(x), M = Math.round((x - H) * 60); if (M === 60) { H++; M = 0; } return bn((H % 12 || 12) + ':' + String(M).padStart(2, '0')); };
-  return h('div', {class:'grid', style:'grid-template-columns:repeat(3,1fr)'}, prayerTimes(new Date()).map(([n, v]) => h('div', {class:'tile'}, h('strong', {}, fmt(v)), n)));
-}
-function widgets() {
-  const cd = h('div', {}), wx = h('p', {class:'muted'}, 'আবহাওয়া লোড হচ্ছে…'), qi = h('input', {type:'search', placeholder:'খুঁজুন: নাম, নম্বর, বিষয়…', maxlength:60});
-  const box = h('section', {}, h('form', {onsubmit:e => { e.preventDefault(); if (qi.value.trim()) location.hash = '#search/' + encodeURIComponent(qi.value.trim()); }}, qi), cd,
-    h('h3', {style:'margin-top:12px'}, 'আজকের নামাজের সময়'), prayerCard(), h('p', {class:'muted'}, 'আনুমানিক হিসাব, স্থানীয় মসজিদের সাথে মিলিয়ে নিন।'),
-    h('h3', {}, 'আজকের আবহাওয়া'), wx);
-  const my = draw;
-  list(q => q.eq('category', 'event').eq('status', 'approved')).then(({data}) => {
-    if (my !== draw || !data) return;
-    const today = new Date().setHours(0, 0, 0, 0), at = r => new Date(r.address + 'T00:00');
-    const ev = data.filter(r => /^\d{4}-\d\d-\d\d$/.test(r.address) && at(r) >= today).sort((a, b) => at(a) - at(b))[0];
-    if (ev) { const d = Math.round((at(ev) - today) / 864e5); cd.replaceChildren(h('div', {class:'melabar'}, icon('party-popper'), ev.name + ': ' + (d ? bn(d) + ' দিন বাকি' : 'আজই!'))); }
-  });
-  fetch('https://api.open-meteo.com/v1/forecast?latitude=24.93&longitude=89.94&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FDhaka&forecast_days=1')
-    .then(r => r.json()).then(j => {
-      const c = j.current.weather_code, s = c === 0 ? 'পরিষ্কার আকাশ' : c < 4 ? 'আংশিক মেঘলা' : c < 50 ? 'কুয়াশা' : c < 70 || (c > 79 && c < 90) ? 'বৃষ্টি' : c > 94 ? 'বজ্রসহ বৃষ্টি' : 'মেঘলা';
-      const r = x => bn(Math.round(x));
-      wx.textContent = s + ' · এখন ' + r(j.current.temperature_2m) + '° · আজ ' + r(j.daily.temperature_2m_min[0]) + '°–' + r(j.daily.temperature_2m_max[0]) + '° · বৃষ্টির সম্ভাবনা ' + bn(j.daily.precipitation_probability_max[0]) + '%';
-    }).catch(() => wx.textContent = 'আবহাওয়া এখন পাওয়া যাচ্ছে না।');
-  return box;
-}
-function search(arg) {
-  const s = decodeURIComponent(arg || '').replace(/[,()%*:.]/g, ' ').trim(), box = h('div', {});
-  const qi = h('input', {type:'search', value:s, placeholder:'খুঁজুন…', maxlength:60});
-  page('খুঁজুন', h('form', {onsubmit:e => { e.preventDefault(); location.hash = '#search/' + encodeURIComponent(qi.value.trim()); }}, qi), box);
-  if (!s) return;
-  const my = draw;
-  list(q => q.eq('status', 'approved').or(`name.ilike.%${s}%,details.ilike.%${s}%,address.ilike.%${s}%,phone.ilike.%${s}%`)).then(({data, error}) => {
-    if (my !== draw) return;
-    box.replaceChildren(...(error ? [failed(error)] : data.length ? data.slice(0, 50).map(r => card(r, true)) : [h('p', {class:'card muted'}, 'কিছু পাওয়া যায়নি।')]));
-  });
-}
-function results() {
-  const L = [['PSC ফলাফল','https://dperesult.teletalk.com.bd/'],['JSC/JDC ফলাফল','https://www.educationboardresults.gov.bd/'],['SSC/দাখিল ফলাফল','https://www.educationboardresults.gov.bd/'],['HSC/আলিম ফলাফল','https://www.educationboardresults.gov.bd/'],['প্রাথমিক ও গণশিক্ষা অধিদপ্তর (নোটিশ)','https://dpe.gov.bd/'],['মাধ্যমিক ও উচ্চশিক্ষা অধিদপ্তর (নোটিশ)','https://dshe.gov.bd/']];
-  page('ফলাফল ও নোটিশ', L.map(([n, u]) => h('p', {}, h('a', {class:'btn', href:u, target:'_blank', rel:'noopener'}, n))));
-}
 function home() {
   const my = draw;
   const land = h('div', {});
@@ -351,7 +316,9 @@ function home() {
     title(),
     h('p', {}, 'আটাবাড়ী, শাহবাজপুর, জামালপুর সদর, জামালপুর'));
   const notices = h('div', {class:'notices'});
-  view.replaceChildren(hero, h('main', {class:'wrap'}, notices, widgets(),
+  const soon = h('div', {});
+  view.replaceChildren(hero, h('main', {class:'wrap'},
+    h('a', {class:'search', href:'#search'}, icon('search'), 'যা খুঁজছেন লিখুন'), notices, soon,
     h('a', {class:'melabar', href:'#mela'}, icon('party-popper'), 'আটাবাড়ী মিলনমেলা'),
     h('div', {class:'two'},
       h('a', {href:'#c/gallery'}, icon('images'), 'গ্যালারি'),
@@ -364,18 +331,30 @@ function home() {
   list(q => q.in('category', ['notice','cover']).eq('status', 'approved')).then(({data, error}) => {
     if (my !== draw) return;
     if (error) { notices.replaceChildren(failed(error)); return; }
-    const covers = data.filter(r => r.category === 'cover' && r.photo);
+    const covers = data.filter(r => r.category === 'cover' && r.photo).slice(0, 12);
     if (covers.length) {
       land.remove();
-      const imgs = covers.map((c, i) => h('img', {class:'photo' + (i ? ' off' : ''), src:photoUrl(c.photo), alt:''}));
+      const imgs = covers.map((c, i) => h('img', {class:i ? 'photo hide' : 'photo', src:photoUrl(c.photo), alt:''}));
       hero.prepend(...imgs, h('div', {class:'shade'}));
-      if (imgs.length > 1) { let k = 0; const t = setInterval(() => {
-        if (!hero.isConnected) { clearInterval(t); return; }
-        imgs[k].classList.add('off'); k = (k + 1) % imgs.length; imgs[k].classList.remove('off');
-      }, 5000); }
+      let at = 0;
+      if (imgs.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const slides = setInterval(() => {
+          if (!hero.isConnected) { clearInterval(slides); return; }
+          imgs[at].classList.add('hide'); at = (at + 1) % imgs.length; imgs[at].classList.remove('hide');
+        }, 5000);
+      }
     }
     notices.replaceChildren(...data.filter(r => r.category === 'notice').slice(0, 10).map(r =>
-      h('div', {class:'notice'}, icon('megaphone'), h('div', {}, h('strong', {}, r.name), r.details && h('p', {}, r.details)))));
+      h('div', {class:'notice'}, icon('megaphone'), h('div', {}, h('strong', {}, r.name), r.details && h('p', {}, r.details),
+        owner() && h('a', {class:'btn', href:'#post/' + r.id}, 'পরিবর্তন')))));
+  });
+  list(q => q.eq('category', 'event').eq('status', 'approved').gte('event_date', today())).then(({data, error}) => {
+    if (my !== draw || error || !data.length) return;
+    const next = data.sort((a, b) => a.event_date.localeCompare(b.event_date))[0];
+    const days = Math.round((Date.parse(next.event_date) - Date.parse(today())) / 864e5);
+    soon.replaceChildren(h('a', {class:'countdown', href:'#post/' + next.id},
+      h('span', {}, next.name, h('br'), bnDate(next.event_date)),
+      h('b', {}, days ? days.toLocaleString('bn-BD') + ' দিন বাকি' : 'আজ')));
   });
 }
 
@@ -413,19 +392,195 @@ const LINKS = {
 };
 function category(id) {
   if (id === 'numbers') return numbers();
+  if (id === 'prayer') return prayer();
+  if (id === 'ramadan') return ramadan();
+  if (id === 'results') return results();
+  if (id === 'weather') return weather();
+  if (id === 'complaint') return complaint();
   if (id === 'donor') return donors();
   if (id === 'voter') return page('ভোটার তথ্য', h('div', {class:'card'},
     h('p', {}, 'মানুষের ব্যক্তিগত তথ্যের সুরক্ষার জন্য এই সাইটে ভোটার তালিকা রাখা হয় না।'),
     h('p', {}, 'নিজের জাতীয় পরিচয়পত্র সংক্রান্ত সেবার জন্য সরকারি সাইটে যান, অথবা উপজেলা নির্বাচন অফিসে যোগাযোগ করুন।'),
     h('a', {class:'btn', href:'https://nidw.gov.bd/', target:'_blank', rel:'noopener'}, 'সরকারি NID সাইট')));
-  if (id === 'results') return results();
-  if (id === 'prayer') return page('নামাজের সময়', prayerCard(), h('p', {class:'card muted'}, 'জামালপুরের জন্য আনুমানিক হিসাব। স্থানীয় মসজিদের জামাতের সময়ের সাথে মিলিয়ে নিন।'));
   if (!NAMES[id]) { location.hash = '#home'; return; }
   const box = h('div', {}, h('p', {class:'muted'}, 'লোড হচ্ছে…'));
   page(NAMES[id],
     LINKS[id] && h('a', {class:'btn', href:LINKS[id][1], target:'_blank', rel:'noopener'}, LINKS[id][0]),
+    id === 'krishi' && h('div', {class:'card'}, h('p', {}, 'কৃষি কল সেন্টার: ', h('a', {href:'tel:16123'}, '16123'))),
     box, (!official(id) || role) && h('a', {class:'btn', href:'#add/' + id}, 'তথ্য যোগ করুন'));
   fill(box, [id], id);
+}
+
+function prayer() {
+  let body = h('p', {class:'card'}, 'সময় হিসাব করা যায়নি। ইন্টারনেট দেখে পেজটি রিফ্রেশ করুন।');
+  if (window.adhan) {
+    const params = adhan.CalculationMethod.Karachi();
+    params.madhab = adhan.Madhab.Hanafi;
+    const [y, m, d] = today().split('-').map(Number);
+    const t = new adhan.PrayerTimes(new adhan.Coordinates(24.92, 89.94), new Date(y, m - 1, d), params);
+    const fmt = x => x.toLocaleTimeString('bn-BD', {hour:'numeric', minute:'2-digit', timeZone:'Asia/Dhaka'});
+    body = h('div', {class:'card times'}, h('h4', {}, bnDate(today())),
+      [['ফজর', t.fajr], ['সূর্যোদয়', t.sunrise], ['যোহর', t.dhuhr], ['আসর', t.asr], ['মাগরিব', t.maghrib], ['এশা', t.isha]]
+        .map(([n, v]) => h('div', {}, h('span', {}, n + (n === 'সূর্যোদয়' ? '' : ' (ওয়াক্ত শুরু)')), h('b', {}, fmt(v)))));
+  }
+  page('নামাজের সময়', body, h('p', {class:'muted'}, 'জামালপুরের জন্য হিসাব করা আনুমানিক সময়। কয়েক মিনিট কমবেশি হতে পারে, স্থানীয় মসজিদের সময় মেনে চলুন।'));
+}
+
+function ramadan() {
+  const parts = ['sehri','eid','iftar_host'], boxes = parts.map(() => h('div', {}));
+  page('রমজান ও ঈদ', parts.map((p, i) => [h('h3', {}, NAMES[p]), boxes[i], role && h('a', {class:'btn', href:'#add/' + p}, 'যোগ করুন')]));
+  const my = draw;
+  list(q => q.in('category', parts)).then(({data, error}) => {
+    if (my !== draw) return;
+    parts.forEach((p, i) => {
+      const rows = (data || []).filter(r => r.category === p).sort((a, b) => (a.event_date || '').localeCompare(b.event_date || ''));
+      boxes[i].replaceChildren(...(error ? [failed(error)] : rows.length ? rows.map(r => card(r)) : [empty()]));
+    });
+  });
+}
+
+function results() {
+  const board = 'http://www.educationboardresults.gov.bd/';
+  page('পরীক্ষার ফল',
+    [['PSC / প্রাথমিক বৃত্তি', 'https://dpe.gov.bd/'], ['JSC / জুনিয়র বৃত্তি', board], ['SSC', board], ['HSC', board]]
+      .map(([n, url]) => h('div', {class:'card'}, h('h4', {}, n), h('a', {class:'btn', href:url, target:'_blank', rel:'noopener'}, 'সরকারি সাইটে ফল দেখুন'))),
+    h('p', {class:'muted'}, 'ফল শুধু সরকারি (.gov.bd) সাইট থেকে দেখুন।'),
+    h('a', {class:'btn ghost', href:'#c/school_notice'}, 'স্কুল-কলেজের নোটিশ'));
+}
+
+function weather() {
+  const box = h('div', {class:'card'}, 'লোড হচ্ছে…');
+  page('আবহাওয়া', box, h('p', {class:'muted'}, 'তথ্যসূত্র: ', h('a', {href:'https://open-meteo.com/', target:'_blank', rel:'noopener'}, 'Open-Meteo.com')));
+  const my = draw, num = x => Math.round(x).toLocaleString('bn-BD');
+  const sky = c => c === 0 ? 'পরিষ্কার আকাশ' : c <= 3 ? 'আংশিক মেঘলা' : c <= 48 ? 'কুয়াশা' : c <= 67 ? 'বৃষ্টি' : c <= 77 ? 'তুষার' : c <= 82 ? 'বৃষ্টির ঝাপটা' : 'বজ্রসহ বৃষ্টি';
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=24.92&longitude=89.94&current=temperature_2m,relative_humidity_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FDhaka&forecast_days=5')
+    .then(r => { if (!r.ok) throw 0; return r.json(); })
+    .then(w => {
+      if (my !== draw) return;
+      box.replaceChildren(h('div', {class:'temp'}, num(w.current.temperature_2m) + '°'),
+        h('p', {}, sky(w.current.weather_code) + ' · আর্দ্রতা ' + num(w.current.relative_humidity_2m) + '%'),
+        h('div', {class:'times'}, w.daily.time.map((d, i) => h('div', {},
+          h('span', {}, bnDate(d) + ' · ' + sky(w.daily.weather_code[i]) + ' · বৃষ্টি ' + num(w.daily.precipitation_probability_max[i] || 0) + '%'),
+          h('b', {}, num(w.daily.temperature_2m_max[i]) + '° / ' + num(w.daily.temperature_2m_min[i]) + '°')))));
+    }).catch(() => { if (my === draw) box.textContent = 'আবহাওয়ার তথ্য আনা যায়নি। পরে আবার দেখুন।'; });
+}
+
+function complaint() {
+  const box = h('div', {});
+  page('অভিযোগ ও পরামর্শ',
+    h('p', {class:'card'}, 'আপনার লেখা সবার সামনে প্রকাশ হবে না। শুধু প্রধান অ্যাডমিন আর আপনি দেখতে পাবেন।'),
+    h('a', {class:'btn', href:'#add/complaint'}, 'লিখে পাঠান'), box);
+  if (user) fill(box, ['complaint']);
+}
+
+function search() {
+  const input = h('input', {type:'search', id:'q', placeholder:'নাম, সেবা, ঠিকানা বা নম্বর লিখুন'});
+  const box = h('div', {});
+  let wait, latest = 0;
+  input.oninput = () => {
+    clearTimeout(wait);
+    const mine = ++latest;
+    wait = setTimeout(async () => {
+      const q = input.value.replace(/[,()%*_\\"':.]/g, ' ').trim();
+      if (q.length < 2) { box.replaceChildren(); return; }
+      const my = draw;
+      const { data, error } = await list(x => x.eq('status', 'approved').neq('category', 'complaint')
+        .or(['name','details','address','phone','blood_group'].map(f => f + '.ilike.%' + q + '%').join(',')).limit(50));
+      if (my !== draw || mine !== latest) return;
+      const cats = SECTIONS.flatMap(x => x[1]).filter(c => c[1].toLowerCase().includes(q.toLowerCase()));
+      const found = error ? [failed(error)] : data.map(r => card(r, true));
+      box.replaceChildren(
+        ...cats.map(c => h('a', {class:'btn', href:'#c/' + c[0]}, c[1])),
+        ...(found.length || cats.length ? found : [h('p', {class:'card muted'}, 'কিছু পাওয়া যায়নি।')]));
+    }, 350);
+  };
+  page('সার্চ', input, box);
+  input.focus();
+}
+
+function post(id) {
+  const box = h('div', {}), talk = h('div', {});
+  page('পোস্ট', box, talk);
+  const my = draw;
+  if (!/^\d+$/.test(id || '')) { box.replaceChildren(empty()); return; }
+  list(q => q.eq('id', id)).then(({data, error}) => {
+    if (my !== draw) return;
+    box.replaceChildren(error ? failed(error) : data[0] ? card(data[0], true) : h('p', {class:'card muted'}, 'পোস্টটি পাওয়া যায়নি।'));
+    if (data?.[0]?.status === 'approved' && SOCIAL.test(data[0].category)) comments(talk, data[0].id);
+  });
+}
+async function comments(box, id) {
+  const my = draw;
+  const { data, error } = await db.from('comments').select('*').eq('entry_id', id).order('created_at');
+  if (my !== draw) return;
+  const text = h('textarea', {id:'comment', rows:2, maxlength:500, placeholder:'মন্তব্য লিখুন', required:true});
+  const send = h('button', {}, 'পাঠান');
+  box.replaceChildren(h('h3', {}, 'মন্তব্য'),
+    ...(error ? [failed(error)] : data.map(c => h('div', {class:'comment'},
+      h('strong', {}, c.by_name || 'ব্যবহারকারী'), h('div', {}, c.body),
+      (owner() || (user && c.user_id === user.id)) && h('button', {type:'button', class:'ghost', onclick:async () => {
+        if (!confirm('মন্তব্যটি মুছবেন?')) return;
+        const res = await db.from('comments').delete().eq('id', c.id);
+        if (res.error) say('মোছা যায়নি: ' + res.error.message); else comments(box, id);
+      }}, 'মুছুন')))),
+    user ? h('form', {onsubmit:async e => {
+      e.preventDefault();
+      if (!text.value.trim()) return;
+      send.disabled = true;
+      const res = await db.from('comments').insert({entry_id:id, body:text.value.trim()});
+      if (res.error) { say('পাঠানো যায়নি: ' + res.error.message); send.disabled = false; } else comments(box, id);
+    }}, text, send) : h('a', {class:'btn', href:'#login'}, 'মন্তব্য করতে লগইন করুন'));
+}
+
+function editForm(id) {
+  if (!user || !/^\d+$/.test(id || '')) { location.hash = '#login'; return; }
+  const box = h('div', {}, h('p', {class:'muted'}, 'লোড হচ্ছে…'));
+  page('তথ্য এডিট', box);
+  const my = draw;
+  list(q => q.eq('id', id)).then(({data, error}) => {
+    if (my !== draw) return;
+    const row = data?.[0];
+    if (error || !row || !(owner() || row.added_by === user.id)) { box.replaceChildren(h('p', {class:'card muted'}, 'এই তথ্য এডিট করা যাবে না।')); return; }
+    const field = (label, el, value) => { el.value = value || ''; return h('label', {}, label, el); };
+    const name = h('input', {maxlength:150, required:true}), phone = h('input', {type:'tel', maxlength:20});
+    const address = h('input', {maxlength:200}), details = h('textarea', {rows:6, maxlength:3000});
+    const date = h('input', {type:'date'}), group = h('select', {}, GROUPS.map(g => h('option', {value:g}, g)));
+    const file = h('input', {type:'file', accept:'image/*'}), consent = h('input', {type:'checkbox'});
+    consent.checked = row.consent;
+    const send = h('button', {}, 'সেভ করুন');
+    box.replaceChildren(h('form', {class:'card', onsubmit:async e => {
+      e.preventDefault();
+      const picked = file.files[0];
+      if ((phone.value.trim() || picked || row.photo) && !consent.checked) { say('অনুমতির ঘরে টিক দিন।'); return; }
+      send.disabled = true;
+      try {
+        let path = row.photo;
+        if (picked) {
+          path = user.id + '/' + Date.now() + '.jpg';
+          const up = await db.storage.from('photos').upload(path, await compress(picked), {contentType:'image/jpeg'});
+          if (up.error) throw up.error;
+        }
+        const res = await db.from('entries').update({
+          name:name.value.trim(), phone:phone.value.trim(), address:address.value.trim(), details:details.value.trim(),
+          event_date:date.value || null, blood_group:row.category === 'donor' ? group.value : '', photo:path,
+          consent:consent.checked, status:owner() ? row.status : 'pending'
+        }).eq('id', row.id).select();
+        if (res.error) throw res.error;
+        if (!res.data.length) throw new Error('অনুমতি নেই');
+        if (picked && row.photo && owner()) await db.storage.from('photos').remove([row.photo]);
+        say(owner() ? 'সেভ হয়েছে।' : 'সেভ হয়েছে। অ্যাডমিন আবার অনুমোদন করলে দেখা যাবে।');
+        history.back();
+      } catch (err) { say('সেভ হয়নি: ' + err.message); send.disabled = false; }
+    }},
+      field('নাম বা শিরোনাম', name, row.name),
+      row.category === 'donor' && field('রক্তের গ্রুপ', group, row.blood_group),
+      field('নম্বর', phone, row.phone), field('ঠিকানা', address, row.address),
+      DATED[row.category] && field(DATED[row.category], date, row.event_date),
+      field(/_video$/.test(row.category) ? 'ভিডিও লিংক' : 'বিস্তারিত', details, row.details),
+      h('label', {}, 'নতুন ছবি (বদলাতে চাইলে)', file),
+      h('label', {}, consent, 'নম্বর ও ছবি প্রকাশের অনুমতি আছে'), send));
+    if (!DATED[row.category]) date.value = row.event_date || '';
+  });
 }
 
 function somiti() {
@@ -487,14 +642,14 @@ function addForm(preset) {
   const group = h('select', {id:'group'}, h('option', {value:''}, 'রক্তের গ্রুপ'), GROUPS.map(g => h('option', {value:g}, g)));
   const phone = h('input', {id:'phone', type:'tel', placeholder:'মোবাইল নম্বর (থাকলে)', maxlength:20});
   const address = h('input', {id:'address', placeholder:'পাড়া, গ্রাম বা ঠিকানা', maxlength:200});
-  const evdate = h('input', {id:'evdate', type:'date', title:'অনুষ্ঠানের তারিখ'});
-  const lastd = h('input', {id:'lastd', type:'date'}), lastl = h('label', {}, 'শেষ রক্তদানের তারিখ (দিয়ে থাকলে)', lastd);
   const date = h('input', {id:'mdate', placeholder:'তারিখ', maxlength:100});
   const committee = h('textarea', {id:'committee', rows:3, placeholder:'আয়োজক কমিটি', maxlength:800});
   const sponsor = h('textarea', {id:'sponsor', rows:2, placeholder:'স্পন্সর', maxlength:500});
   const video = h('input', {id:'video', type:'url', placeholder:'YouTube বা Facebook ভিডিও লিংক', maxlength:500});
   const details = h('textarea', {id:'details', rows:4, maxlength:1500});
   const file = h('input', {id:'file', type:'file', accept:'image/*'});
+  const when = h('input', {id:'when', type:'date'});
+  const whenLabel = h('label', {for:'when'});
   const fileLabel = h('label', {for:'file'});
   const consent = h('input', {id:'consent', type:'checkbox'});
   const consentLabel = h('label', {}, consent, 'নম্বর ও ছবি সবার জন্য প্রকাশ করার অনুমতি আছে');
@@ -502,20 +657,24 @@ function addForm(preset) {
   const kind = () => /^mela\d+_(\w+)$/.exec(cat.value)?.[1] || '';
   cat.value = cats.includes(preset) ? preset : '';
   const sync = () => {
-    const k = kind(), many = cat.value === 'gallery' || cat.value === 'cover' || k === 'photo';
+    const k = kind(), many = ['gallery','cover'].includes(cat.value) || k === 'photo', secret = cat.value === 'complaint';
     group.hidden = cat.value !== 'donor'; group.required = cat.value === 'donor';
-    phone.hidden = address.hidden = !!k || cat.value === 'event';
-    evdate.hidden = cat.value !== 'event'; evdate.required = !evdate.hidden; lastl.hidden = cat.value !== 'donor'; phone.required = cat.value === 'donor';
+    phone.hidden = address.hidden = !!k || cat.value === 'cover'; phone.required = cat.value === 'donor';
     date.hidden = committee.hidden = sponsor.hidden = k !== 'info';
     video.hidden = k !== 'video'; video.required = k === 'video';
-    details.hidden = k === 'photo' || k === 'video';
-    details.required = k === 'memory';
-    details.placeholder = k === 'memory' ? 'আপনার স্মৃতি লিখুন' : 'বিস্তারিত';
+    details.hidden = k === 'photo' || k === 'video' || cat.value === 'cover';
+    details.required = k === 'memory' || secret;
+    details.placeholder = k === 'memory' ? 'আপনার স্মৃতি লিখুন' : HINT[cat.value] || 'বিস্তারিত';
+    when.hidden = whenLabel.hidden = !DATED[cat.value];
+    when.required = ['event','sehri','iftar_host'].includes(cat.value);
+    whenLabel.textContent = DATED[cat.value] || '';
     name.placeholder = many ? 'ছবির ক্যাপশন' : k === 'memory' ? 'শিরোনাম বা আপনার নাম' : 'নাম বা শিরোনাম';
     name.required = !many;
-    file.hidden = fileLabel.hidden = consentLabel.hidden = k === 'video' || k === 'info';
-    file.multiple = many; file.required = many || cat.value === 'cover';
-    fileLabel.textContent = many ? 'ছবি (একবারে ১০টা পর্যন্ত)' : 'ছবি (থাকলে)';
+    file.hidden = fileLabel.hidden = k === 'video' || k === 'info' || secret;
+    consentLabel.hidden = k === 'video' || k === 'info';
+    consentLabel.lastChild.textContent = secret ? 'প্রয়োজনে অ্যাডমিন এই নম্বরে যোগাযোগ করতে পারবেন' : 'নম্বর ও ছবি সবার জন্য প্রকাশ করার অনুমতি আছে';
+    file.multiple = many; file.required = many;
+    fileLabel.textContent = cat.value === 'cover' ? 'হোম পেজের ছবি (মোট কমপক্ষে ৩টা, একবারে ১০টা পর্যন্ত)' : many ? 'ছবি (একবারে ১০টা পর্যন্ত)' : 'ছবি (থাকলে)';
   };
   cat.onchange = () => { file.value = ''; sync(); };
   sync();
@@ -532,10 +691,16 @@ function addForm(preset) {
     let text = details.value.trim();
     if (k === 'video') text = video.value.trim();
     if (k === 'photo') text = '';
-    if (cat.value === 'donor' && lastd.value) text = 'শেষ রক্তদান: ' + lastd.value + (text ? '\n' + text : '');
     if (k === 'info') text = [date.value.trim() && 'তারিখ: ' + date.value.trim(), committee.value.trim() && 'আয়োজক কমিটি:\n' + committee.value.trim(),
       sponsor.value.trim() && 'স্পন্সর:\n' + sponsor.value.trim(), text].filter(Boolean).join('\n\n');
     send.disabled = true;
+    if (cat.value === 'cover') {
+      const have = await db.from('entries').select('id').eq('category', 'cover').eq('status', 'approved');
+      if (have.error || have.data.length + picked.length < 3) {
+        say(have.error ? 'যাচাই করা যায়নি: ' + have.error.message : 'হোম পেজের জন্য মোট কমপক্ষে ৩টা ছবি দিন।');
+        send.disabled = false; return;
+      }
+    }
     let done = 0;
     try {
       for (const one of picked.length ? picked : [null]) {
@@ -547,19 +712,20 @@ function addForm(preset) {
           if (up.error) throw up.error;
         }
         const { error } = await db.from('entries').insert({
-          category:cat.value, name:name.value.trim() || 'ছবি', phone:tel, address:cat.value === 'event' ? evdate.value : k ? '' : address.value.trim(),
+          category:cat.value, name:name.value.trim() || 'ছবি', phone:tel, address:k ? '' : address.value.trim(),
           details:text, blood_group:cat.value === 'donor' ? group.value : '', photo:path,
-          consent:consent.checked, status:owner() ? 'approved' : 'pending'
+          consent:consent.checked, status:owner() && cat.value !== 'complaint' ? 'approved' : 'pending',
+          event_date:when.hidden ? null : when.value || null
         });
         if (error) throw error;
         done++;
         if (picked.length > 1) say(done + '/' + picked.length + ' জমা হচ্ছে…');
       }
-      say(owner() ? 'প্রকাশ হয়েছে।' : 'জমা হয়েছে। অ্যাডমিন অনুমোদন করলে সবাই দেখবে।');
+      say(cat.value === 'complaint' ? 'আপনার লেখা অ্যাডমিনের কাছে পৌঁছেছে।' : owner() ? 'প্রকাশ হয়েছে।' : 'জমা হয়েছে। অ্যাডমিন অনুমোদন করলে সবাই দেখবে।');
       form.reset(); cat.value = cats.includes(preset) ? preset : ''; sync();
     } catch (err) { say((done ? done + 'টা জমা হয়েছে, বাকিটা হয়নি: ' : 'জমা হয়নি: ') + err.message); }
     send.disabled = false;
-  }}, cat, name, group, phone, address, evdate, lastl, date, committee, sponsor, video, details, fileLabel, file, consentLabel, send);
+  }}, cat, name, group, phone, address, whenLabel, when, date, committee, sponsor, video, details, fileLabel, file, consentLabel, send);
   page('তথ্য দিন', !season && h('a', {class:'btn ghost', href:'#mela'}, 'মিলনমেলার ছবি বা স্মৃতি দিন'), form);
 }
 
@@ -624,6 +790,7 @@ function settings() {
     account,
     !user && h('a', {class:'btn', href:'#login'}, 'লগইন / অ্যাকাউন্ট খুলুন'),
     h('div', {class:'card'}, h('label', {}, dark, 'ডার্ক মোড')),
+    h('div', {class:'card'}, h('h4', {}, 'অ্যাপের মতো ব্যবহার করুন'), h('button', {type:'button', onclick:install}, 'অ্যাপ ইনস্টল')),
     h('div', {class:'card'}, h('h4', {}, 'ডেভেলপার পরিচিতি'), h('p', {}, 'Sadikur Rahman'), h('p', {class:'muted'}, 'Home Is Atabari ওয়েবসাইটের ডেভেলপার')));
 }
 
@@ -642,7 +809,7 @@ function route(keepScroll) {
   draw++;
   $('drawer').hidden = true;
   const [name, arg] = location.hash.slice(1).split('/');
-  const pages = {search:() => search(arg), c:() => category(arg), mela:() => mela(arg), add:() => addForm(arg), somiti, settings, login, queue, contact:() => category('contact')};
+  const pages = {c:() => category(arg), mela:() => mela(arg), search, post:() => post(arg), edit:() => editForm(arg), add:() => addForm(arg), somiti, settings, login, queue, contact:() => category('contact')};
   (pages[name] || home)();
   [...$('nav').children].forEach(a => a.classList.toggle('on', a.hash === '#' + (pages[name] ? name : 'home')));
   if (keepScroll !== true) scrollTo(0, 0);
@@ -657,6 +824,14 @@ async function who(session) {
   }
 }
 
+let prompter = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompter = e; });
+async function install() {
+  $('drawer').hidden = true;
+  if (!prompter) { say('Chrome-এর ⋮ মেনু থেকে "Add to Home screen" বা "Install app" চাপুন।'); return; }
+  prompter.prompt(); await prompter.userChoice; prompter = null;
+}
+$('install').onclick = install;
 $('drawer').onclick = e => { if (e.target.id === 'drawer' || e.target.closest('a')) $('drawer').hidden = true; };
 $('share').onclick = async () => {
   const url = location.href.split('#')[0];
@@ -666,8 +841,6 @@ $('share').onclick = async () => {
     else { await navigator.clipboard.writeText(url); say('লিংক কপি হয়েছে।'); }
   } catch (e) { if (e.name !== 'AbortError') say('লিংক: ' + url); }
 };
-let ip; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ip = e; });
-$('install').onclick = () => { $('drawer').hidden = true; if (ip) ip.prompt(); else say('ব্রাউজারের মেনু থেকে "Add to Home screen" চাপুন।'); };
 try { if (localStorage.getItem('dark') === '1') document.documentElement.classList.add('dark'); } catch {}
 window.onhashchange = route;
 route();
