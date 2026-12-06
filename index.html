@@ -81,7 +81,7 @@ input,select,textarea{font:inherit;width:100%;padding:10px 12px;margin-top:8px;b
 input[type=checkbox]{width:auto;margin-right:8px}
 label{display:block;margin-top:10px}
 nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-nav.bottom a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:.78rem;color:var(--muted);text-decoration:none;border-radius:12px;padding:4px 0}
+nav.bottom a{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;font-size:.78rem;color:var(--muted);text-decoration:none;border-radius:12px;padding:4px 0}
 nav.bottom a.on{background:var(--soft);color:var(--main);font-weight:600}
 .drawer{position:fixed;inset:0;z-index:20;background:#0008}
 .drawer div{background:var(--card);width:min(270px,80%);height:100%;padding:calc(20px + env(safe-area-inset-top)) 14px;animation:slide .25s both}
@@ -164,6 +164,36 @@ canvas.art{width:100%;height:auto;border-radius:16px;margin-top:12px;display:blo
 .me{text-align:center;margin-top:-52px;position:relative}
 .me .pic{width:104px;height:104px;margin:auto;border:4px solid var(--bg)}
 .me h3{margin:6px 0 0;font-size:1.3rem}
+.bdg{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:0 8px;border-radius:99px;font-size:.7rem;font-weight:700;line-height:1.7;vertical-align:middle;white-space:nowrap}
+.bdg svg{width:12px;height:12px}
+.bdg.owner{background:linear-gradient(90deg,#f2c14e,#d9921c);color:#2c1d00}
+.bdg.admin{background:#1c7ed6;color:#fff}
+.bdg.verified{background:#12b886;color:#fff}
+.bdg.donor{background:#e03131;color:#fff}
+.splash{position:fixed;inset:0;z-index:99;display:grid;place-items:center;text-align:center;color:#fff;background:linear-gradient(#0a3944,#17705f 60%,#e8b64a);animation:splashout .6s ease 1.9s both}
+.splash h1{font:700 3rem/1.2 "Lobster Two",cursive;margin:0;animation:rise .9s both}
+.splash h1 span{display:block;font-size:4rem;color:#ffe08a}
+.splash p{margin:10px 0 0;opacity:.9;animation:rise 1.2s .3s both}
+@keyframes splashout{to{opacity:0;visibility:hidden}}
+.hdate{position:relative;margin:6px 0 0!important;font-size:.78rem;opacity:.95}
+.need{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:16px;background:#fff1f1;border:1px solid #f5b5b5;color:#7a1414;text-decoration:none}
+.need b{background:var(--red);color:#fff;border-radius:10px;padding:2px 10px;font-size:1.1rem;flex:none}
+.need small{display:block;color:#a13a3a}
+:root.dark .need{background:#331719;border-color:#6b2a2e;color:#ffd5d5}
+.offline{margin-top:10px;padding:10px 12px;border-radius:14px;background:#fff3cd;color:#5c4400;text-decoration:none;display:block;font-size:.9rem}
+.opt{display:block;position:relative;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);overflow:hidden;cursor:pointer;background:var(--card);width:100%;text-align:left;color:var(--fg)}
+.opt i{position:absolute;left:0;top:0;bottom:0;background:var(--soft);z-index:0}
+.opt span{position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px}
+.opt.mine{border-color:var(--main);font-weight:700}
+#map{height:320px;border-radius:16px;margin-top:12px;z-index:0}
+.barlist{list-style:none;margin:0;padding:0}
+.barlist li{display:flex;align-items:center;gap:8px;padding:10px;margin-top:8px;border-radius:12px;background:var(--soft);touch-action:none}
+.barlist li.drag{opacity:.6;outline:2px dashed var(--main)}
+.barlist .grip{cursor:grab;padding:4px 8px;font-size:1.2rem;color:var(--muted);touch-action:none;user-select:none}
+.barlist span.t{flex:1}
+.barlist button{margin:0;padding:4px 10px}
+.pickgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.pickgrid button{margin:0;text-align:left}
 @keyframes ticker{from{transform:translateX(var(--from))}to{transform:translateX(-100%)}}
 @keyframes flow{50%{background-position:100% 0}}
 @keyframes wave{0%,40%,100%{transform:none}20%{transform:translateY(-6px);color:#e8368f}}
@@ -178,12 +208,9 @@ canvas.art{width:100%;height:auto;border-radius:16px;margin-top:12px;display:blo
 </style>
 </head>
 <body>
+<div class="splash" id="splash" aria-hidden="true"><div><h1>Home Is<span>Atabari</span></h1><p>আমাদের আটাবাড়ী</p></div></div>
 <div id="view"></div>
-<nav class="bottom" id="nav">
-  <a href="#home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>হোম</a>
-  <a href="#add"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /><path d="M12 8v8" /></svg>তথ্য দিন</a>
-  <a href="#profile"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>প্রোফাইল</a>
-</nav>
+<nav class="bottom" id="nav"></nav>
 <div class="drawer" id="drawer" hidden><div>
   <a href="#settings"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></svg>সেটিংস</a>
   <a href="#login"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg>অ্যাডমিন লগইন</a>
@@ -196,15 +223,18 @@ canvas.art{width:100%;height:auto;border-radius:16px;margin-top:12px;display:blo
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const URL_ = 'https://qhrwamwbzomljpetcbjv.supabase.co';
 const db = window.supabase?.createClient(URL_, 'sb_publishable_9neUyNuSQS7kefBQrO9kNA_Pw8jxQVO');
 const PHONE_DOMAIN = '@shadinsorker21221-eng.github.io';
-const ICON = {"ambulance": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M10 10H6\" /><path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14\" /><path d=\"M8 8v4\" /><path d=\"M9 18h6\" /><circle cx=\"17\" cy=\"18\" r=\"2\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /></svg>", "arrow-left": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" /></svg>", "award": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" /><circle cx=\"12\" cy=\"8\" r=\"6\" /></svg>", "banknote": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /><circle cx=\"12\" cy=\"12\" r=\"2\" /><path d=\"M6 12h.01M18 12h.01\" /></svg>", "bell": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" /></svg>", "book-open": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 7v14\" /><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" /></svg>", "briefcase": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\" /><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" /></svg>", "bus": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M8 6v6\" /><path d=\"M15 6v6\" /><path d=\"M2 12h19.6\" /><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /><path d=\"M9 18h5\" /><circle cx=\"16\" cy=\"18\" r=\"2\" /></svg>", "calendar-days": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M8 2v4\" /><path d=\"M16 2v4\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /><path d=\"M3 10h18\" /><path d=\"M8 14h.01\" /><path d=\"M12 14h.01\" /><path d=\"M16 14h.01\" /><path d=\"M8 18h.01\" /><path d=\"M12 18h.01\" /><path d=\"M16 18h.01\" /></svg>", "camera": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\" /><circle cx=\"12\" cy=\"13\" r=\"3\" /></svg>", "car": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\" /><circle cx=\"7\" cy=\"17\" r=\"2\" /><path d=\"M9 17h6\" /><circle cx=\"17\" cy=\"17\" r=\"2\" /></svg>", "car-taxi-front": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M10 2h4\" /><path d=\"m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8\" /><path d=\"M7 14h.01\" /><path d=\"M17 14h.01\" /><rect width=\"18\" height=\"8\" x=\"3\" y=\"10\" rx=\"2\" /><path d=\"M5 18v2\" /><path d=\"M19 18v2\" /></svg>", "circle-plus": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M8 12h8\" /><path d=\"M12 8v8\" /></svg>", "clock": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"12\" cy=\"12\" r=\"10\" /><polyline points=\"12 6 12 12 16 14\" /></svg>", "cloud-sun": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 2v2\" /><path d=\"m4.93 4.93 1.41 1.41\" /><path d=\"M20 12h2\" /><path d=\"m19.07 4.93-1.41 1.41\" /><path d=\"M15.947 12.65a4 4 0 0 0-5.925-4.128\" /><path d=\"M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z\" /></svg>", "droplet": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\" /></svg>", "flame": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\" /></svg>", "flower-2": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1\" /><circle cx=\"12\" cy=\"8\" r=\"2\" /><path d=\"M12 10v12\" /><path d=\"M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z\" /><path d=\"M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z\" /></svg>", "frame": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><line x1=\"22\" x2=\"2\" y1=\"6\" y2=\"6\" /><line x1=\"22\" x2=\"2\" y1=\"18\" y2=\"18\" /><line x1=\"6\" x2=\"6\" y1=\"2\" y2=\"22\" /><line x1=\"18\" x2=\"18\" y1=\"2\" y2=\"22\" /></svg>", "globe": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /><path d=\"M2 12h20\" /></svg>", "graduation-cap": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\" /><path d=\"M22 10v6\" /><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\" /></svg>", "hand-helping": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M11 12h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 14\" /><path d=\"m7 18 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\" /><path d=\"m2 13 6 6\" /></svg>", "handshake": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m11 17 2 2a1 1 0 1 0 3-3\" /><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\" /><path d=\"m21 3 1 11h-2\" /><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\" /><path d=\"M3 4h8\" /></svg>", "heart": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" /></svg>", "hospital": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 6v4\" /><path d=\"M14 14h-4\" /><path d=\"M14 18h-4\" /><path d=\"M14 8h-4\" /><path d=\"M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2\" /><path d=\"M18 22V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v18\" /></svg>", "images": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M18 22H4a2 2 0 0 1-2-2V6\" /><path d=\"m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18\" /><circle cx=\"12\" cy=\"8\" r=\"2\" /><rect width=\"16\" height=\"16\" x=\"6\" y=\"2\" rx=\"2\" /></svg>", "info": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" /></svg>", "landmark": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><line x1=\"3\" x2=\"21\" y1=\"22\" y2=\"22\" /><line x1=\"6\" x2=\"6\" y1=\"18\" y2=\"11\" /><line x1=\"10\" x2=\"10\" y1=\"18\" y2=\"11\" /><line x1=\"14\" x2=\"14\" y1=\"18\" y2=\"11\" /><line x1=\"18\" x2=\"18\" y1=\"18\" y2=\"11\" /><polygon points=\"12 2 20 7 4 7\" /></svg>", "layout-grid": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" /></svg>", "mail-open": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z\" /><path d=\"m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10\" /></svg>", "megaphone": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m3 11 18-5v12L3 14v-3z\" /><path d=\"M11.6 16.8a3 3 0 1 1-5.8-1.6\" /></svg>", "menu": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\" /><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\" /><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\" /></svg>", "message-square": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\" /></svg>", "mic": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\" /><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /><line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\" /></svg>", "moon": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" /></svg>", "moon-star": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9\" /><path d=\"M20 3v4\" /><path d=\"M22 5h-4\" /></svg>", "newspaper": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2\" /><path d=\"M18 14h-8\" /><path d=\"M15 18h-5\" /><path d=\"M10 6h8v4h-8V6Z\" /></svg>", "party-popper": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M5.8 11.3 2 22l10.7-3.79\" /><path d=\"M4 3h.01\" /><path d=\"M22 8h.01\" /><path d=\"M15 2h.01\" /><path d=\"M22 20h.01\" /><path d=\"m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10\" /><path d=\"m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17\" /><path d=\"m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7\" /><path d=\"M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z\" /></svg>", "paw-print": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"11\" cy=\"4\" r=\"2\" /><circle cx=\"18\" cy=\"8\" r=\"2\" /><circle cx=\"20\" cy=\"16\" r=\"2\" /><path d=\"M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z\" /></svg>", "pill": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z\" /><path d=\"m8.5 8.5 7 7\" /></svg>", "school": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M14 22v-4a2 2 0 1 0-4 0v4\" /><path d=\"m18 10 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7.382a1 1 0 0 1 .553-.894L6 10\" /><path d=\"M18 5v17\" /><path d=\"m4 6 7.106-3.553a2 2 0 0 1 1.788 0L20 6\" /><path d=\"M6 5v17\" /><circle cx=\"12\" cy=\"9\" r=\"2\" /></svg>", "search": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"11\" cy=\"11\" r=\"8\" /><path d=\"m21 21-4.3-4.3\" /></svg>", "search-x": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m13.5 8.5-5 5\" /><path d=\"m8.5 8.5 5 5\" /><circle cx=\"11\" cy=\"11\" r=\"8\" /><path d=\"m21 21-4.3-4.3\" /></svg>", "shield": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /></svg>", "shopping-basket": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m15 11-1 9\" /><path d=\"m19 11-4-7\" /><path d=\"M2 11h20\" /><path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\" /><path d=\"M4.5 15.5h15\" /><path d=\"m5 11 4-7\" /><path d=\"m9 11 1 9\" /></svg>", "siren": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M7 18v-6a5 5 0 1 1 10 0v6\" /><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\" /><path d=\"M21 12h1\" /><path d=\"M18.5 4.5 18 5\" /><path d=\"M2 12h1\" /><path d=\"M12 2v1\" /><path d=\"m4.929 4.929.707.707\" /><path d=\"M12 12v6\" /></svg>", "sprout": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M7 20h10\" /><path d=\"M10 20c5.5-2.5.8-6.4 3-10\" /><path d=\"M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z\" /><path d=\"M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z\" /></svg>", "stethoscope": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M11 2v2\" /><path d=\"M5 2v2\" /><path d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\" /><path d=\"M8 15a6 6 0 0 0 12 0v-3\" /><circle cx=\"20\" cy=\"10\" r=\"2\" /></svg>", "store": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7\" /><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\" /><path d=\"M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4\" /><path d=\"M2 7h20\" /><path d=\"M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7\" /></svg>", "train-front": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\" /><path d=\"m9 15-1-1\" /><path d=\"m15 15 1-1\" /><path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\" /><path d=\"m8 19-2 3\" /><path d=\"m16 19 2 3\" /></svg>", "trophy": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\" /><path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\" /><path d=\"M4 22h16\" /><path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\" /><path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\" /><path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\" /></svg>", "truck": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /><path d=\"M15 18H9\" /><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\" /><circle cx=\"17\" cy=\"18\" r=\"2\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /></svg>", "user": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /><circle cx=\"12\" cy=\"7\" r=\"4\" /></svg>", "utensils": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /><path d=\"M7 2v20\" /><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" /></svg>", "vote": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m9 12 2 2 4-4\" /><path d=\"M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z\" /><path d=\"M22 19H2\" /></svg>", "wrench": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\" /></svg>", "zap": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" /></svg>"};
+const ICON = {"ambulance": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M10 10H6\" /><path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14\" /><path d=\"M8 8v4\" /><path d=\"M9 18h6\" /><circle cx=\"17\" cy=\"18\" r=\"2\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /></svg>", "arrow-left": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" /></svg>", "award": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" /><circle cx=\"12\" cy=\"8\" r=\"6\" /></svg>", "badge-check": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\" /><path d=\"m9 12 2 2 4-4\" /></svg>", "banknote": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /><circle cx=\"12\" cy=\"12\" r=\"2\" /><path d=\"M6 12h.01M18 12h.01\" /></svg>", "bell": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" /></svg>", "book-open": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 7v14\" /><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" /></svg>", "briefcase": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\" /><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" /></svg>", "bus": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M8 6v6\" /><path d=\"M15 6v6\" /><path d=\"M2 12h19.6\" /><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /><path d=\"M9 18h5\" /><circle cx=\"16\" cy=\"18\" r=\"2\" /></svg>", "calendar-days": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M8 2v4\" /><path d=\"M16 2v4\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /><path d=\"M3 10h18\" /><path d=\"M8 14h.01\" /><path d=\"M12 14h.01\" /><path d=\"M16 14h.01\" /><path d=\"M8 18h.01\" /><path d=\"M12 18h.01\" /><path d=\"M16 18h.01\" /></svg>", "camera": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\" /><circle cx=\"12\" cy=\"13\" r=\"3\" /></svg>", "car": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\" /><circle cx=\"7\" cy=\"17\" r=\"2\" /><path d=\"M9 17h6\" /><circle cx=\"17\" cy=\"17\" r=\"2\" /></svg>", "car-taxi-front": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M10 2h4\" /><path d=\"m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8\" /><path d=\"M7 14h.01\" /><path d=\"M17 14h.01\" /><rect width=\"18\" height=\"8\" x=\"3\" y=\"10\" rx=\"2\" /><path d=\"M5 18v2\" /><path d=\"M19 18v2\" /></svg>", "chart-column": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /><path d=\"M18 17V9\" /><path d=\"M13 17V5\" /><path d=\"M8 17v-3\" /></svg>", "circle-plus": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M8 12h8\" /><path d=\"M12 8v8\" /></svg>", "clock": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"12\" cy=\"12\" r=\"10\" /><polyline points=\"12 6 12 12 16 14\" /></svg>", "cloud-sun": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 2v2\" /><path d=\"m4.93 4.93 1.41 1.41\" /><path d=\"M20 12h2\" /><path d=\"m19.07 4.93-1.41 1.41\" /><path d=\"M15.947 12.65a4 4 0 0 0-5.925-4.128\" /><path d=\"M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z\" /></svg>", "crown": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z\" /><path d=\"M5 21h14\" /></svg>", "droplet": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\" /></svg>", "flag": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\" /><line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\" /></svg>", "flame": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\" /></svg>", "flower-2": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1\" /><circle cx=\"12\" cy=\"8\" r=\"2\" /><path d=\"M12 10v12\" /><path d=\"M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z\" /><path d=\"M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z\" /></svg>", "frame": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><line x1=\"22\" x2=\"2\" y1=\"6\" y2=\"6\" /><line x1=\"22\" x2=\"2\" y1=\"18\" y2=\"18\" /><line x1=\"6\" x2=\"6\" y1=\"2\" y2=\"22\" /><line x1=\"18\" x2=\"18\" y1=\"2\" y2=\"22\" /></svg>", "globe": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /><path d=\"M2 12h20\" /></svg>", "graduation-cap": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\" /><path d=\"M22 10v6\" /><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\" /></svg>", "hand-helping": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M11 12h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 14\" /><path d=\"m7 18 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\" /><path d=\"m2 13 6 6\" /></svg>", "handshake": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m11 17 2 2a1 1 0 1 0 3-3\" /><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\" /><path d=\"m21 3 1 11h-2\" /><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\" /><path d=\"M3 4h8\" /></svg>", "heart": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" /></svg>", "heart-pulse": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" /><path d=\"M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" /></svg>", "hospital": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 6v4\" /><path d=\"M14 14h-4\" /><path d=\"M14 18h-4\" /><path d=\"M14 8h-4\" /><path d=\"M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2\" /><path d=\"M18 22V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v18\" /></svg>", "house": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" /></svg>", "images": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M18 22H4a2 2 0 0 1-2-2V6\" /><path d=\"m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18\" /><circle cx=\"12\" cy=\"8\" r=\"2\" /><rect width=\"16\" height=\"16\" x=\"6\" y=\"2\" rx=\"2\" /></svg>", "info": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" /></svg>", "landmark": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><line x1=\"3\" x2=\"21\" y1=\"22\" y2=\"22\" /><line x1=\"6\" x2=\"6\" y1=\"18\" y2=\"11\" /><line x1=\"10\" x2=\"10\" y1=\"18\" y2=\"11\" /><line x1=\"14\" x2=\"14\" y1=\"18\" y2=\"11\" /><line x1=\"18\" x2=\"18\" y1=\"18\" y2=\"11\" /><polygon points=\"12 2 20 7 4 7\" /></svg>", "layout-grid": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" /></svg>", "mail-open": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z\" /><path d=\"m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10\" /></svg>", "map-pin": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /><circle cx=\"12\" cy=\"10\" r=\"3\" /></svg>", "megaphone": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m3 11 18-5v12L3 14v-3z\" /><path d=\"M11.6 16.8a3 3 0 1 1-5.8-1.6\" /></svg>", "menu": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\" /><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\" /><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\" /></svg>", "message-square": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\" /></svg>", "mic": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\" /><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /><line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\" /></svg>", "moon": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" /></svg>", "moon-star": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9\" /><path d=\"M20 3v4\" /><path d=\"M22 5h-4\" /></svg>", "newspaper": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2\" /><path d=\"M18 14h-8\" /><path d=\"M15 18h-5\" /><path d=\"M10 6h8v4h-8V6Z\" /></svg>", "party-popper": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M5.8 11.3 2 22l10.7-3.79\" /><path d=\"M4 3h.01\" /><path d=\"M22 8h.01\" /><path d=\"M15 2h.01\" /><path d=\"M22 20h.01\" /><path d=\"m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10\" /><path d=\"m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17\" /><path d=\"m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7\" /><path d=\"M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z\" /></svg>", "paw-print": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"11\" cy=\"4\" r=\"2\" /><circle cx=\"18\" cy=\"8\" r=\"2\" /><circle cx=\"20\" cy=\"16\" r=\"2\" /><path d=\"M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z\" /></svg>", "pill": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z\" /><path d=\"m8.5 8.5 7 7\" /></svg>", "school": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M14 22v-4a2 2 0 1 0-4 0v4\" /><path d=\"m18 10 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7.382a1 1 0 0 1 .553-.894L6 10\" /><path d=\"M18 5v17\" /><path d=\"m4 6 7.106-3.553a2 2 0 0 1 1.788 0L20 6\" /><path d=\"M6 5v17\" /><circle cx=\"12\" cy=\"9\" r=\"2\" /></svg>", "search": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"11\" cy=\"11\" r=\"8\" /><path d=\"m21 21-4.3-4.3\" /></svg>", "search-x": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m13.5 8.5-5 5\" /><path d=\"m8.5 8.5 5 5\" /><circle cx=\"11\" cy=\"11\" r=\"8\" /><path d=\"m21 21-4.3-4.3\" /></svg>", "settings": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /><circle cx=\"12\" cy=\"12\" r=\"3\" /></svg>", "shield": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /></svg>", "shield-check": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" /></svg>", "shopping-basket": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m15 11-1 9\" /><path d=\"m19 11-4-7\" /><path d=\"M2 11h20\" /><path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\" /><path d=\"M4.5 15.5h15\" /><path d=\"m5 11 4-7\" /><path d=\"m9 11 1 9\" /></svg>", "siren": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M7 18v-6a5 5 0 1 1 10 0v6\" /><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\" /><path d=\"M21 12h1\" /><path d=\"M18.5 4.5 18 5\" /><path d=\"M2 12h1\" /><path d=\"M12 2v1\" /><path d=\"m4.929 4.929.707.707\" /><path d=\"M12 12v6\" /></svg>", "sprout": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M7 20h10\" /><path d=\"M10 20c5.5-2.5.8-6.4 3-10\" /><path d=\"M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z\" /><path d=\"M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z\" /></svg>", "star": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\" /></svg>", "stethoscope": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M11 2v2\" /><path d=\"M5 2v2\" /><path d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\" /><path d=\"M8 15a6 6 0 0 0 12 0v-3\" /><circle cx=\"20\" cy=\"10\" r=\"2\" /></svg>", "store": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7\" /><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\" /><path d=\"M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4\" /><path d=\"M2 7h20\" /><path d=\"M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7\" /></svg>", "train-front": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\" /><path d=\"m9 15-1-1\" /><path d=\"m15 15 1-1\" /><path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\" /><path d=\"m8 19-2 3\" /><path d=\"m16 19 2 3\" /></svg>", "trophy": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\" /><path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\" /><path d=\"M4 22h16\" /><path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\" /><path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\" /><path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\" /></svg>", "truck": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /><path d=\"M15 18H9\" /><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\" /><circle cx=\"17\" cy=\"18\" r=\"2\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /></svg>", "user": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /><circle cx=\"12\" cy=\"7\" r=\"4\" /></svg>", "users": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /><circle cx=\"9\" cy=\"7\" r=\"4\" /><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /><path d=\"M16 3.13a4 4 0 0 1 0 7.75\" /></svg>", "utensils": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /><path d=\"M7 2v20\" /><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" /></svg>", "vote": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m9 12 2 2 4-4\" /><path d=\"M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z\" /><path d=\"M22 19H2\" /></svg>", "wrench": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\" /></svg>", "zap": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" /></svg>"};
 const GROUPS = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
 const SECTIONS = [
-  ['জরুরি', [['numbers','জরুরি নম্বর','siren'],['donor','রক্তদাতা','droplet'],['police','থানা পুলিশ','shield'],['fire','ফায়ার সার্ভিস','flame'],['ambulance','অ্যাম্বুলেন্স','ambulance'],['journalist','সাংবাদিক','mic'],['govt','সরকারি সেবা','landmark']]],
+  ['জরুরি', [['numbers','জরুরি নম্বর','siren'],['donor','রক্তদাতা','droplet'],['blood_need','জরুরি রক্ত চাই','heart-pulse'],['police','থানা পুলিশ','shield'],['fire','ফায়ার সার্ভিস','flame'],['ambulance','অ্যাম্বুলেন্স','ambulance'],['journalist','সাংবাদিক','mic'],['govt','সরকারি সেবা','landmark']]],
   ['খবর ও বিজ্ঞপ্তি', [['news_atabari','আটাবাড়ীর খবর','newspaper'],['news_jamalpur','জামালপুরের খবর','globe'],['death','শোক সংবাদ','flower-2'],['lost','হারানো বিজ্ঞপ্তি','search-x'],['achiever','কৃতী সন্তান','award'],['job','চাকরির খবর','briefcase'],['event','অনুষ্ঠান','calendar-days']]],
+  ['আমাদের আটাবাড়ী', [['people','আটাবাড়ীর মানুষ','users'],['history','গ্রামের ইতিহাস','landmark'],['gunijon','গুণীজন স্মরণ','star'],['freedom','বীর মুক্তিযোদ্ধা','flag'],['map','গ্রামের ম্যাপ','map-pin'],['poll','মতামত জরিপ','chart-column']]],
   ['ধর্মীয়', [['prayer','নামাজের সময়','clock'],['ramadan','রমজান ও ঈদ','moon'],['mahfil','মাহফিল','megaphone']]],
   ['শিক্ষা ও খেলা', [['school_notice','স্কুল-কলেজ নোটিশ','bell'],['results','পরীক্ষার ফল','graduation-cap'],['sports','খেলাধুলা','trophy']]],
   ['কৃষি ও এলাকা', [['krishi','কৃষি তথ্য','sprout'],['haat','হাট-বাজার','shopping-basket'],['weather','আবহাওয়া','cloud-sun'],['volunteer','স্বেচ্ছাসেবী সংগঠন','hand-helping'],['complaint','অভিযোগ ও পরামর্শ','message-square']]],
@@ -215,19 +245,25 @@ const SECTIONS = [
 const EXTRA = {gallery:'এক নজরে আটাবাড়ী', about:'পরিচিতি', contact:'যোগাযোগ', notice:'নোটিশ', cover:'হোম পেজের ছবি',
   somiti_about:'সমিতির পরিচিতি', somiti_committee:'সমিতির কমিটি', somiti_notice:'সমিতির নোটিশ', somiti_contact:'সমিতির যোগাযোগ',
   sehri:'সেহরি ও ইফতারের সময়সূচি', eid:'ঈদের নামাজ', iftar_host:'ইফতার করানোর তালিকা'};
-const OFFICIAL = ['notice','cover','about','contact','somiti_about','somiti_committee','somiti_notice','somiti_contact','sehri','eid','iftar_host','event'];
+const OFFICIAL = ['history','freedom','place','poll','hijri_adj','notice','cover','about','contact','somiti_about','somiti_committee','somiti_notice','somiti_contact','sehri','eid','iftar_host','event'];
 const NAMES = {...EXTRA};
 SECTIONS.forEach(s => s[1].forEach(c => NAMES[c[0]] = c[1]));
 NAMES.mela_date = 'মিলনমেলার তারিখ';
 NAMES.mela_season = 'মিলনমেলা Season';
-const NOFORM = ['mela_date','mela_season','gallery','numbers','voter','prayer','ramadan','results','weather'];
-const SOCIAL = /^(notice|news_atabari|news_jamalpur|death|lost|achiever|job|event|mahfil|school_notice|sports|volunteer|gallery|haat|krishi|mela\d+_(photo|memory|live))$/;
-const DATED = {donor:'শেষ রক্তদানের তারিখ (থাকলে)', event:'অনুষ্ঠানের তারিখ', sehri:'তারিখ', iftar_host:'ইফতারের তারিখ', eid:'ঈদের তারিখ', mahfil:'মাহফিলের তারিখ', death:'জানাজার তারিখ', lost:'হারানোর তারিখ'};
+NAMES.place = 'গ্রামের স্থান';
+NAMES.hijri_adj = 'হিজরি তারিখ সমন্বয়';
+const NOFORM = ['people','map','hijri_adj','mela_date','mela_season','gallery','numbers','voter','prayer','ramadan','results','weather'];
+const SOCIAL = /^(notice|news_atabari|news_jamalpur|death|lost|achiever|job|event|mahfil|school_notice|sports|volunteer|gallery|haat|krishi|blood_need|gunijon|history|freedom|place|mela\d+_(photo|memory|live))$/;
+const DATED = {blood_need:'রক্ত লাগবে যে তারিখে', donor:'শেষ রক্তদানের তারিখ (থাকলে)', event:'অনুষ্ঠানের তারিখ', sehri:'তারিখ', iftar_host:'ইফতারের তারিখ', eid:'ঈদের তারিখ', mahfil:'মাহফিলের তারিখ', death:'জানাজার তারিখ', lost:'হারানোর তারিখ'};
 const HINT = {death:'বয়স, জানাজার সময় ও স্থান', lost:'কী বা কে হারিয়েছে, কোথায়, চেনার উপায়', sehri:'যেমন: সেহরির শেষ সময় ৫:০০, ইফতার ৬:১০',
   eid:'কোন ঈদ, জামাতের সময় ও স্থান', iftar_host:'কোথায় ইফতার হবে', haat:'কোন কোন দিন হাট বসে', complaint:'আপনার অভিযোগ বা পরামর্শ লিখুন',
   job:'পদ, যোগ্যতা, আবেদনের শেষ তারিখ', achiever:'কী অর্জন করেছেন', event:'সময় ও স্থান'};
 // [name label, phone label, address label, details label]; null hides the field
 const FORM = {
+  blood_need:['রোগীর নাম','যোগাযোগের নম্বর','হাসপাতাল ও জায়গা','কত ব্যাগ, কোন গ্রুপ, কখন লাগবে'],
+  history:['শিরোনাম',null,null,'ইতিহাসের লেখা'], gunijon:['গুণীজনের নাম','মোবাইল নম্বর (থাকলে)','গ্রাম/পাড়া','তাঁর অবদান ও স্মৃতি'],
+  freedom:['মুক্তিযোদ্ধার নাম',null,'গ্রাম/পাড়া','সেক্টর, ভূমিকা ও তথ্যসূত্র'], place:['জায়গার নাম',null,'ধরন (স্কুল, মসজিদ, বাজার...)','বিবরণ'],
+  poll:['প্রশ্ন',null,null,'উত্তরের বিকল্প (প্রতি লাইনে একটা, ২ থেকে ৬টা)'],
   donor:['রক্তদাতার নাম','মোবাইল নম্বর','ঠিকানা','আরও কিছু (থাকলে)'],
   police:['থানা বা কর্মকর্তার নাম','ফোন নম্বর','ঠিকানা','পদবি ও অন্য তথ্য'], fire:['স্টেশনের নাম','ফোন নম্বর','ঠিকানা','বিস্তারিত'],
   ambulance:['অ্যাম্বুলেন্স বা চালকের নাম','ফোন নম্বর','কোথায় পাওয়া যায়','ভাড়া ও অন্য তথ্য'], journalist:['সাংবাদিকের নাম','মোবাইল নম্বর','ঠিকানা','কোন পত্রিকা বা চ্যানেল'],
@@ -253,7 +289,7 @@ const FORM = {
   iftar_host:['কে ইফতার করাবেন','মোবাইল নম্বর','কোথায়','বিস্তারিত']
 };
 const formOf = c => /_schedule$/.test(c) ? ['অনুষ্ঠানের নাম', null, 'সময়', 'কোথায় ও বিবরণ'] : FORM[c] || ['নাম বা শিরোনাম','মোবাইল নম্বর','ঠিকানা','বিস্তারিত'];
-// bundled by build.py: icon('calendar-days') icon('banknote') icon('mail-open') icon('frame') icon('party-popper') icon('images') icon('handshake') icon('info') icon('megaphone') icon('award') icon('user') icon('camera')
+// bundled by build.py: icon('users') icon('star') icon('flag') icon('map-pin') icon('chart-column') icon('heart-pulse') icon('crown') icon('badge-check') icon('shield-check') icon('clock') icon('cloud-sun') icon('newspaper') icon('settings') icon('search') icon('siren') icon('house') icon('circle-plus') icon('user') icon('calendar-days') icon('banknote') icon('mail-open') icon('frame') icon('party-popper') icon('images') icon('handshake') icon('info') icon('megaphone') icon('award') icon('user') icon('camera')
 const iconOf = c => SECTIONS.flatMap(x => x[1]).find(x => x[0] === c)?.[2] || (c.startsWith('mela') ? 'party-popper' : c.startsWith('somiti') ? 'handshake' : c === 'notice' ? 'megaphone' : c === 'cover' ? 'images' : 'info');
 const bnDate = d => new Date(d + (d.length === 10 ? 'T00:00:00' : '')).toLocaleDateString('bn-BD', {day:'numeric', month:'long', year:'numeric'});
 const today = () => new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Dhaka'});
@@ -273,10 +309,10 @@ const PALETTE = [['#d9480f','#f59f00'],['#1c7ed6','#22b8cf'],['#7048e8','#be4bdb
 const colors = i => '--a:' + PALETTE[i % PALETTE.length][0] + ';--b:' + PALETTE[i % PALETTE.length][1];
 const clockText = t => /^\d\d:\d\d$/.test(t || '') ? new Date('2026-01-01T' + t + ':00').toLocaleTimeString('bn-BD', {hour:'numeric', minute:'2-digit'}) : t || '';
 const official = c => OFFICIAL.includes(c) || /^mela\d+_(info|schedule)$/.test(c);
-const PRIVATE = ['donor','police','journalist','doctor','vet','ghotok','mistri','auto','vehicle','death','lost','complaint','contact','somiti_committee','somiti_contact'];
+const PRIVATE = ['blood_need','poll','place','hijri_adj','donor','police','journalist','doctor','vet','ghotok','mistri','auto','vehicle','death','lost','complaint','contact','somiti_committee','somiti_contact'];
 const VIDEO = /https:\/\/(?:[\w-]+\.)*(?:youtube\.com|youtu\.be|facebook\.com|fb\.watch)\/[^\s<>"']+/g;
 const videosOf = row => (row.details?.match(VIDEO) || []).filter(u => /_video$/.test(row.category) || /youtu|fb\.watch|\/(videos|watch|reel|share\/[vr])\b/.test(u));
-const textOf = row => videosOf(row).reduce((t, u) => t.replace(u, ''), row.details || '').trim();
+const textOf = row => videosOf(row).reduce((t, u) => t.replace(u, ''), (row.details || '').replace(/^geo:.*\n?/m, '')).trim();
 const inGallery = row => !PRIVATE.includes(row.category) && !!(row.photo || videosOf(row).length);
 function videoLinks(row) {
   return videosOf(row).map(url => {
@@ -347,14 +383,20 @@ async function peopleOf(ids) {
   const map = {};
   ids = [...new Set(ids.filter(Boolean))];
   if (!user || !ids.length) return map;
-  const { data } = await db.from('profiles').select('user_id,name,avatar').in('user_id', ids);
+  const { data } = await db.from('profiles').select('user_id,name,avatar,badge').in('user_id', ids);
   (data || []).forEach(p => map[p.user_id] = p);
   return map;
 }
 const stamp = v => v ? bnDate(v) + ', ' + new Date(v).toLocaleTimeString('bn-BD', {hour:'numeric', minute:'2-digit'}) : '';
+let ROLES = {};
+function badges(id, p) {
+  const b = (cls, ic, text) => h('span', {class:'bdg ' + cls}, icon(ic), text);
+  return [ROLES[id] === 'owner' ? b('owner', 'crown', 'প্রধান অ্যাডমিন') : ROLES[id] ? b('admin', 'shield-check', 'অ্যাডমিন') : null,
+    p?.badge === 'verified' ? b('verified', 'badge-check', 'ভেরিফাইড') : null];
+}
 function person(id, p, name, date) {
   return h(user && id ? 'a' : 'div', {class:'who', href:user && id ? '#profile/' + id : null}, pic(p),
-    h('span', {}, h('strong', {}, p?.name || name || 'ব্যবহারকারী'), date && h('small', {}, date)));
+    h('span', {}, h('strong', {}, p?.name || name || 'ব্যবহারকারী'), badges(id, p), date && h('small', {}, date)));
 }
 function meta(row) {
   const parts = [bnDate(row.created_at), row.by_name, row.status === 'pending' && row.category !== 'complaint' && 'অনুমোদনের অপেক্ষায়'];
@@ -424,6 +466,7 @@ function download(blob, file) {
   say('ছবি ফোনের Download ফোল্ডারে সেভ হচ্ছে।');
 }
 function card(row, showCategory) {
+  if (row.category === 'poll' && db) return pollCard(row);
   const tag = showCategory && h('p', {class:'muted'}, 'বিভাগ: ' + (NAMES[row.category] || row.category));
   if (row.category === 'donor') {
     return h('div', {class:'card'},
@@ -477,10 +520,19 @@ function title() {
   return el;
 }
 
+let HIJRI_ADJ = 0;
+function dateLine() {
+  const d = new Date(), f = (loc, o, t = d) => { try { return new Intl.DateTimeFormat(loc, {timeZone:'Asia/Dhaka', ...o}).format(t); } catch { return ''; } };
+  const hijri = f('bn-BD-u-ca-islamic-umalqura', {day:'numeric', month:'long', year:'numeric'}, new Date(d.getTime() + HIJRI_ADJ * 864e5));
+  return [f('bn-BD', {weekday:'long', day:'numeric', month:'long', year:'numeric'}), f('en-GB', {day:'numeric', month:'long', year:'numeric'}), hijri.replace(/\s*যুগ$/, '')].filter(Boolean).join(' · ');
+}
 const festOn = () => today() === MELADAY.date;
 async function loadMela() {
   if (!db) return;
-  const { data } = await db.from('entries').select('category,name,event_date,details,address').in('category', ['mela_date','mela_season']).eq('status', 'approved').order('created_at', {ascending:false});
+  const { data } = await db.from('entries').select('category,name,event_date,details,address').in('category', ['mela_date','mela_season','hijri_adj']).eq('status', 'approved').order('created_at', {ascending:false});
+  const adj = (data || []).find(r => r.category === 'hijri_adj');
+  if (adj && [-2, -1, 0, 1, 2].includes(+adj.name)) HIJRI_ADJ = +adj.name;
+  document.querySelectorAll('.hdate').forEach(e => e.textContent = dateLine());
   const day = (data || []).find(r => r.category === 'mela_date' && r.event_date);
   if (day) MELADAY = {date:day.event_date, time:/^\d\d:\d\d$/.test(day.details) ? day.details : '', place:day.address || ''};
   (data || []).filter(r => r.category === 'mela_season').forEach(r => {
@@ -535,10 +587,13 @@ function home() {
     h('button', {type:'button', class:'menubtn', 'aria-label':'মেনু', onclick:() => $('drawer').hidden = false}, icon('menu')),
     h('a', {class:'menubtn searchbtn', href:'#search', 'aria-label':'সার্চ'}, icon('search')),
     title(),
-    h('p', {}, 'আটাবাড়ী, শাহবাজপুর, জামালপুর সদর, জামালপুর'));
-  const notices = h('div', {});
+    h('p', {}, 'আটাবাড়ী, শাহবাজপুর, জামালপুর সদর, জামালপুর'),
+    h('p', {class:'hdate'}, dateLine()));
+  const notices = h('div', {}), needs = h('div', {});
   const soon = h('div', {});
   view.replaceChildren(hero, h('main', {class:'wrap'},
+    !navigator.onLine && h('a', {class:'offline', href:'#c/numbers'}, 'ইন্টারনেট নেই। জরুরি নম্বর এখানে চাপলেই দেখা যাবে।'),
+    needs,
     festOn() && h('div', {class:'festbar'}, '🎉 আজ আটাবাড়ী মিলনমেলা, সবাইকে স্বাগতম! 🎉'),
     notices, melaCard(), soon,
     h('div', {class:'four'},
@@ -564,6 +619,11 @@ function home() {
       }
     }
     ticker(notices, data.filter(r => r.category === 'notice').slice(0, 10));
+  });
+  list(q => q.eq('category', 'blood_need').eq('status', 'approved').or('event_date.gte.' + today() + ',event_date.is.null').limit(3)).then(({data}) => {
+    if (my !== draw || !data?.length) return;
+    needs.replaceChildren(...data.map(r => h('a', {class:'need', href:'#post/' + r.id}, h('b', {}, r.blood_group || '🩸'),
+      h('span', {}, h('strong', {}, 'জরুরি রক্ত চাই: ' + r.name), h('small', {}, [r.address, r.event_date && bnDate(r.event_date)].filter(Boolean).join(' · '))))));
   });
   list(q => q.eq('category', 'event').eq('status', 'approved').gte('event_date', today())).then(({data, error}) => {
     if (my !== draw || error || !data.length) return;
@@ -616,6 +676,8 @@ function category(id) {
   if (id === 'complaint') return complaint();
   if (id === 'donor') return donors();
   if (id === 'gallery') return gallery();
+  if (id === 'people') return people();
+  if (id === 'map') return mapPage();
   if (id === 'voter') return page('ভোটার তথ্য', h('div', {class:'card'},
     h('p', {}, 'মানুষের ব্যক্তিগত তথ্যের সুরক্ষার জন্য এই সাইটে ভোটার তালিকা রাখা হয় না।'),
     h('p', {}, 'নিজের জাতীয় পরিচয়পত্র সংক্রান্ত সেবার জন্য সরকারি সাইটে যান, অথবা উপজেলা নির্বাচন অফিসে যোগাযোগ করুন।'),
@@ -725,6 +787,67 @@ function gallery() {
   more.onclick = load;
   page('এক নজরে আটাবাড়ী', h('div', {class:'chips'}, chips), note, box, more);
   load();
+}
+function people() {
+  if (!user) return page('আটাবাড়ীর মানুষ', h('div', {class:'card'}, h('p', {}, 'মানুষের তালিকা দেখতে লগইন করুন।'), h('a', {class:'btn', href:'#login'}, 'লগইন / অ্যাকাউন্ট খুলুন')));
+  const input = h('input', {type:'search', id:'pq', placeholder:'নাম, পেশা বা রক্তের গ্রুপ লিখুন'});
+  const box = h('div', {}, h('p', {class:'muted'}, 'লোড হচ্ছে…'));
+  let wait, latest = 0;
+  const my = draw;
+  const run = async () => {
+    const mine = ++latest, q = input.value.replace(/[,()%*_\\"':.]/g, ' ').trim();
+    let req = db.from('profiles').select('user_id,name,avatar,badge,occupation,blood_group').eq('listed', true).neq('name', '').order('name').limit(200);
+    if (q) req = req.or(['name','occupation','blood_group'].map(f => f + '.ilike.%' + q + '%').join(','));
+    const { data, error } = await req;
+    if (my !== draw || mine !== latest) return;
+    box.replaceChildren(...(error ? [failed(error)] : data.length ? data.map(x => h('a', {class:'card who', href:'#profile/' + x.user_id}, pic(x),
+      h('span', {}, h('strong', {}, x.name), badges(x.user_id, x), h('small', {}, [x.occupation, x.blood_group && 'রক্ত: ' + x.blood_group].filter(Boolean).join(' · ')))))
+      : [h('p', {class:'card muted'}, 'কাউকে পাওয়া যায়নি।')]));
+  };
+  input.oninput = () => { clearTimeout(wait); wait = setTimeout(run, 350); };
+  page('আটাবাড়ীর মানুষ', input, box);
+  run();
+}
+
+function pollCard(row) {
+  const options = (row.details || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 6);
+  const box = h('div', {class:'card'}, h('h4', {}, row.name), h('p', {class:'muted'}, 'লোড হচ্ছে…'), ownerButtons(row));
+  const load = async () => {
+    const [c, mine] = await Promise.all([db.rpc('poll_counts', {e:row.id}), user ? db.from('poll_votes').select('choice').eq('entry_id', row.id).maybeSingle() : {}]);
+    const counts = Object.fromEntries((c.data || []).map(x => [x.choice, +x.n])), total = Object.values(counts).reduce((a, b) => a + b, 0);
+    const picked = mine.data?.choice;
+    box.replaceChildren(h('h4', {}, row.name),
+      ...options.map((o, i) => h('button', {type:'button', class:'opt' + (picked === i ? ' mine' : ''), disabled:row.status !== 'approved', onclick:async () => {
+        if (!user) { location.hash = '#login'; return; }
+        const res = await db.from('poll_votes').upsert({entry_id:row.id, user_id:user.id, choice:i}, {onConflict:'entry_id,user_id'});
+        if (res.error) say('ভোট হয়নি: ' + res.error.message); else load();
+      }}, h('i', {style:'width:' + (total ? Math.round((counts[i] || 0) * 100 / total) : 0) + '%'}),
+        h('span', {}, h('span', {}, (picked === i ? '✔ ' : '') + o), h('b', {}, num(counts[i] || 0))))),
+      h('p', {class:'muted'}, 'মোট ভোট ' + num(total) + (user ? '' : ' · ভোট দিতে লগইন করুন')),
+      row.status === 'pending' && h('p', {class:'muted'}, 'অনুমোদনের অপেক্ষায়'), ownerButtons(row));
+  };
+  if (row.status === 'approved') load(); else box.replaceChildren(h('h4', {}, row.name), ...options.map(o => h('p', {}, '• ' + o)), h('p', {class:'muted'}, 'অনুমোদনের অপেক্ষায়'), ownerButtons(row));
+  return box;
+}
+
+const geoOf = row => { const m = /^geo:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/m.exec(row.details || ''); return m ? [+m[1], +m[2]] : null; };
+function mapPage() {
+  const box = h('div', {}), mapBox = h('div', {id:'map'});
+  page('গ্রামের ম্যাপ', mapBox, box, role && h('a', {class:'btn', href:'#add/place'}, '+ নতুন স্থান যোগ করুন'));
+  const my = draw;
+  list(q => q.eq('category', 'place').eq('status', 'approved')).then(({data, error}) => {
+    if (my !== draw) return;
+    if (error) { box.replaceChildren(failed(error)); return; }
+    const spots = data.filter(geoOf);
+    if (window.L) {
+      const m = L.map(mapBox).setView(spots[0] ? geoOf(spots[0]) : [24.92, 89.94], 15);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(m);
+      spots.forEach(r => L.marker(geoOf(r), {icon:L.divIcon({className:'', html:'<div style="font-size:26px;line-height:1">📍</div>', iconSize:[26, 26], iconAnchor:[13, 24]})}).addTo(m).bindPopup('<b>' + r.name.replace(/</g, '&lt;') + '</b><br>' + (r.address || '').replace(/</g, '&lt;')));
+      if (spots.length > 1) m.fitBounds(spots.map(geoOf), {padding:[30, 30]});
+    } else mapBox.replaceChildren(h('p', {class:'muted'}, 'ম্যাপ লোড করতে ইন্টারনেট লাগবে।'));
+    box.replaceChildren(...(data.length ? data.map(r => h('div', {class:'card'}, h('h4', {}, r.name), r.address && h('p', {class:'muted'}, r.address), textOf(r) && h('p', {}, textOf(r)),
+      geoOf(r) && h('a', {class:'btn', target:'_blank', rel:'noopener', href:'https://www.google.com/maps/dir/?api=1&destination=' + geoOf(r).join(',')}, 'পথ দেখান'), ownerButtons(r))) : [empty()]));
+  });
 }
 function search() {
   const input = h('input', {type:'search', id:'q', placeholder:'নাম, সেবা, ঠিকানা বা নম্বর লিখুন'});
@@ -1122,9 +1245,9 @@ function addForm(preset) {
   const field = (label, el, show = true) => h('label', {class:'field', hidden:!show}, label, el);
   const name = h('input', {id:'name', maxlength:150, required:!many});
   const stime = h('input', {id:'stime', type:'time', required:kind === 'schedule'});
-  const group = h('select', {id:'group', required:preset === 'donor'}, h('option', {value:''}, 'বেছে নিন'), GROUPS.map(g => h('option', {value:g}, g)));
+  const group = h('select', {id:'group', required:['donor','blood_need'].includes(preset)}, h('option', {value:''}, 'বেছে নিন'), GROUPS.map(g => h('option', {value:g}, g)));
   const hasPhone = !kind && preset !== 'cover' && !!phoneText, hasAddress = !kind && preset !== 'cover' && !!addressText;
-  const phone = h('input', {id:'phone', type:'tel', maxlength:20, required:preset === 'donor', placeholder:'01XXXXXXXXX'});
+  const phone = h('input', {id:'phone', type:'tel', maxlength:20, required:['donor','blood_need'].includes(preset), placeholder:'01XXXXXXXXX'});
   const address = h('input', {id:'address', maxlength:200});
   const date = h('input', {id:'mdate', maxlength:100});
   const committee = h('textarea', {id:'committee', rows:3, maxlength:800});
@@ -1136,6 +1259,7 @@ function addForm(preset) {
   const when = h('input', {id:'when', type:'date', required:['event','sehri','iftar_host'].includes(preset)});
   const hasFile = !['video','info','schedule'].includes(kind) && !secret;
   const file = h('input', {id:'file', type:'file', accept:'image/*', multiple:many, required:many});
+  const geo = h('input', {id:'geo', placeholder:'24.92,89.94 অথবা Google Maps লিংক', required:preset === 'place'});
   const previews = h('div', {class:'previews'});
   let urls = [];
   const showPicked = () => {
@@ -1163,6 +1287,16 @@ function addForm(preset) {
       say('Facebook-এ ভিডিওর "Share" থেকে কপি করা লিংক দিন।'); return;
     }
     let text = hasDetails ? details.value.trim() : '';
+    if (preset === 'place') {
+      const m = /(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/.exec(decodeURIComponent(geo.value)) || /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(geo.value);
+      if (!m) { say('অবস্থান লিখুন, যেমন 24.92,89.94'); return; }
+      text = 'geo:' + m[1] + ',' + m[2] + (text ? '\n' + text : '');
+    }
+    if (preset === 'poll') {
+      const opts = text.split('\n').map(x => x.trim()).filter(Boolean);
+      if (opts.length < 2 || opts.length > 6) { say('২ থেকে ৬টা বিকল্প লিখুন, প্রতি লাইনে একটা।'); return; }
+      text = opts.join('\n');
+    }
     if (k === 'video') text = link;
     if (k === 'info') text = [date.value.trim() && 'তারিখ: ' + date.value.trim(), committee.value.trim() && 'আয়োজক কমিটি:\n' + committee.value.trim(),
       sponsor.value.trim() && 'স্পন্সর:\n' + sponsor.value.trim(), text].filter(Boolean).join('\n\n');
@@ -1187,7 +1321,7 @@ function addForm(preset) {
         }
         const { error } = await db.from('entries').insert({
           category:preset, name:name.value.trim() || 'ছবি', phone:tel, address:kind === 'schedule' ? stime.value : hasAddress ? address.value.trim() : '',
-          details:done && link && k !== 'video' ? text.replace(link, '').trim() : text, blood_group:preset === 'donor' ? group.value : '', photo:path,
+          details:done && link && k !== 'video' ? text.replace(link, '').trim() : text, blood_group:['donor','blood_need'].includes(preset) ? group.value : '', photo:path,
           consent:consent.checked, status:owner() && !secret ? 'approved' : 'pending',
           event_date:DATED[preset] ? when.value || null : null
         });
@@ -1202,7 +1336,8 @@ function addForm(preset) {
   }},
     field(many ? 'ছবির ক্যাপশন (থাকলে)' : kind === 'memory' ? 'শিরোনাম বা আপনার নাম' : kind === 'schedule' ? 'অনুষ্ঠানের নাম' : kind ? 'শিরোনাম' : nameText, name),
     field('সময়', stime, kind === 'schedule'),
-    field('রক্তের গ্রুপ', group, preset === 'donor'),
+    field(preset === 'blood_need' ? 'কোন গ্রুপের রক্ত লাগবে' : 'রক্তের গ্রুপ', group, ['donor','blood_need'].includes(preset)),
+    preset === 'place' && h('div', {class:'field'}, 'অবস্থান', geo, h('button', {type:'button', class:'ghost', onclick:() => navigator.geolocation?.getCurrentPosition(pos => geo.value = pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6), () => say('অবস্থান পাওয়া যায়নি। Google Maps-এর লিংক বা 24.92,89.94 লিখুন।')) }, '📍 আমার এখনকার অবস্থান নিন')),
     field(phoneText, phone, hasPhone), field(addressText, address, hasAddress),
     field(DATED[preset], when, !!DATED[preset]),
     field('তারিখ', date, kind === 'info'), field('আয়োজক কমিটি', committee, kind === 'info'), field('স্পন্সর', sponsor, kind === 'info'),
@@ -1228,12 +1363,14 @@ function profile(arg) {
   Promise.all([
     db.from('profiles').select('*').eq('user_id', id).maybeSingle(),
     db.from('profile_contacts').select('*').eq('user_id', id).maybeSingle(),
-    list(q => (mine ? q : q.eq('status', 'approved')).eq('added_by', id).not('category', 'in', '(mela_date,mela_season)').limit(30))
-  ]).then(([a, b, posts]) => {
+    list(q => (mine ? q : q.eq('status', 'approved')).eq('added_by', id).not('category', 'in', '(mela_date,mela_season)').limit(30)),
+    db.from('entries').select('id').eq('category', 'donor').eq('status', 'approved').eq('added_by', id).limit(1)
+  ]).then(([a, b, posts, donorRows]) => {
     if (my !== draw) return;
     if (a.error) { box.replaceChildren(failed(a.error)); return; }
     const p = a.data || {name:mine ? user.user_metadata?.name : ''}, c = b.data || {};
     const line = (label, v) => v && h('p', {}, h('span', {class:'muted'}, label + ': '), v);
+    const donorBadge = donorRows.data?.length ? h('span', {class:'bdg donor'}, '🩸 রক্তদাতা') : null;
     const clear = async () => {
       if (!confirm('এই প্রোফাইলের ছবি ও কভার সরাবেন?')) return;
       const res = await db.from('profiles').update({avatar:'', cover:''}).eq('user_id', id);
@@ -1246,8 +1383,12 @@ function profile(arg) {
       line('ঠিকানা', c.address), line('বর্তমান ঠিকানা', c.current_address)].filter(Boolean);
     box.replaceChildren(
       h('div', {class:'cover'}, p.cover && h('img', {src:photoUrl(p.cover), alt:'কভার ছবি'})),
-      h('div', {class:'me'}, pic(p), h('h3', {}, p.name || 'ব্যবহারকারী'), p.bio && h('p', {class:'muted'}, p.bio),
+      h('div', {class:'me'}, pic(p), h('h3', {}, p.name || 'ব্যবহারকারী', badges(id, p), donorBadge), p.bio && h('p', {class:'muted'}, p.bio),
         mine && h('a', {class:'btn', href:'#profile/edit'}, 'প্রোফাইল সাজান'),
+        owner() && !ROLES[id] && h('button', {type:'button', class:'ghost', onclick:async () => {
+          const res = await db.from('profiles').update({badge:p.badge === 'verified' ? '' : 'verified'}).eq('user_id', id);
+          if (res.error) say('হয়নি: ' + res.error.message); else { say('সেভ হয়েছে।'); route(true); }
+        }}, p.badge === 'verified' ? 'ভেরিফাইড সরান' : 'ভেরিফাইড দিন'),
         !mine && owner() && (p.avatar || p.cover) && h('button', {type:'button', class:'danger', onclick:clear}, 'ছবি সরান')),
       h('div', {class:'card'}, h('h4', {}, 'পরিচিতি'),
         info.length ? info : h('p', {class:'muted'}, mine ? 'এখনো কিছু লেখা হয়নি।' : 'কোনো তথ্য প্রকাশ করা হয়নি।'),
@@ -1277,8 +1418,8 @@ function profileForm() {
     const job = input('job', 100), group = h('select', {id:'pgroup'}, h('option', {value:''}, 'বেছে নিন'), GROUPS.map(g => h('option', {value:g}, g)));
     const phone = input('pphone', 20, 'tel'), email = input('pemail', 120, 'email');
     const address = input('paddress', 200), current = input('pcurrent', 200);
-    const visible = h('input', {id:'visible', type:'checkbox'});
-    visible.checked = !!c.visible;
+    const visible = h('input', {id:'visible', type:'checkbox'}), listed = h('input', {id:'listed', type:'checkbox'});
+    visible.checked = !!c.visible; listed.checked = p.listed !== false;
     const send = h('button', {class:'wide'}, 'সেভ করুন');
     box.replaceChildren(h('form', {class:'card', onsubmit:async e => {
       e.preventDefault();
@@ -1293,7 +1434,7 @@ function profileForm() {
           photos[key] = path;
         }
         let res = await db.from('profiles').upsert({user_id:user.id, name:name.value.trim(), ...photos, bio:bio.value.trim(),
-          occupation:job.value.trim(), blood_group:group.value, updated_at:new Date().toISOString()});
+          occupation:job.value.trim(), blood_group:group.value, listed:listed.checked, updated_at:new Date().toISOString()});
         if (res.error) throw res.error;
         res = await db.from('profile_contacts').upsert({user_id:user.id, phone:phone.value.trim(), email:email.value.trim(),
           address:address.value.trim(), current_address:current.value.trim(), visible:visible.checked});
@@ -1312,6 +1453,7 @@ function profileForm() {
       field('মোবাইল নম্বর', phone, b.data ? c.phone : login), field('ইমেইল (থাকলে)', email, c.email || ''),
       field('ঠিকানা (গ্রামের বাড়ি)', address, c.address || ''), field('বর্তমান ঠিকানা', current, c.current_address || ''),
       h('label', {class:'field'}, visible, 'আমার নম্বর, ইমেইল ও ঠিকানা অন্যদের দেখান'),
+      h('label', {class:'field'}, listed, '"আটাবাড়ীর মানুষ" তালিকায় আমার নাম থাকুক'),
       h('p', {class:'muted'}, 'ছবি, নাম, বায়ো, পেশা ও রক্তের গ্রুপ লগইন করা সবাই দেখবে।'),
       send));
   });
@@ -1376,6 +1518,16 @@ function settings() {
   }
   page('সেটিংস',
     owner() && h('a', {class:'btn', href:'#queue'}, 'অনুমোদনের অপেক্ষায় থাকা তথ্য'),
+    h('div', {class:'card'}, h('h4', {}, 'নিচের বার'), h('p', {class:'muted'}, 'নিচের বারে নিজের পছন্দের আরও ৩টা বাটন রাখুন।'), h('a', {class:'btn', href:'#bar'}, 'নিচের বার সাজান')),
+    owner() && (() => {
+      const sel = h('select', {id:'hadj'}, [-2, -1, 0, 1, 2].map(n => h('option', {value:n}, n > 0 ? '+' + n + ' দিন' : n + ' দিন')));
+      sel.value = HIJRI_ADJ;
+      return h('div', {class:'card'}, h('h4', {}, 'হিজরি তারিখ সমন্বয় (শুধু অ্যাডমিন)'), h('p', {class:'muted'}, 'চাঁদ দেখার সাথে মিলিয়ে হোমের হিজরি তারিখ এক-দুই দিন আগে-পিছে করুন।'), sel,
+        h('button', {type:'button', onclick:async () => {
+          const { error } = await db.from('entries').insert({category:'hijri_adj', name:sel.value, status:'approved'});
+          if (error) say('সেভ হয়নি: ' + error.message); else { HIJRI_ADJ = +sel.value; say('সেভ হয়েছে।'); }
+        }}, 'সেভ করুন'));
+    })(),
     account,
     !user && h('a', {class:'btn', href:'#login'}, 'লগইন / অ্যাকাউন্ট খুলুন'),
     h('div', {class:'card'}, h('label', {}, dark, 'ডার্ক মোড')),
@@ -1394,13 +1546,60 @@ function queue() {
   });
 }
 
+const BAR_OPTIONS = [['#c/donor','রক্তদাতা','droplet'],['#mela','মিলনমেলা','party-popper'],['#c/numbers','জরুরি নম্বর','siren'],['#gallery','এক নজরে','images'],
+  ['#search','সার্চ','search'],['#people','মানুষ','users'],['#somiti','সমিতি','handshake'],['#c/prayer','নামাজ','clock'],['#c/weather','আবহাওয়া','cloud-sun'],
+  ['#c/news_atabari','খবর','newspaper'],['#c/blood_need','রক্ত চাই','heart-pulse'],['#c/poll','জরিপ','chart-column'],['#c/map','ম্যাপ','map-pin'],['#settings','সেটিংস','settings']];
+function barChoice() {
+  try { return JSON.parse(localStorage.getItem('bar') || '[]').filter(x => BAR_OPTIONS.some(o => o[0] === x)).slice(0, 3); } catch { return []; }
+}
+function renderNav() {
+  const extra = barChoice().map(x => BAR_OPTIONS.find(o => o[0] === x));
+  $('nav').replaceChildren(...[['#home','হোম','house'], ['#add','তথ্য দিন','circle-plus'], ...extra, ['#profile','প্রোফাইল','user']]
+    .map(([to, label, ic]) => h('a', {href:to}, icon(ic), label)));
+}
+function barPage() {
+  let chosen = barChoice();
+  const box = h('div', {});
+  const save = () => { try { localStorage.setItem('bar', JSON.stringify(chosen)); } catch {} renderNav(); route(true); };
+  const paint = () => {
+    const list_ = h('ul', {class:'barlist'}, chosen.map((to, i) => {
+      const o = BAR_OPTIONS.find(x => x[0] === to);
+      const li = h('li', {'data-to':to}, h('span', {class:'grip', 'aria-hidden':'true'}, '☰'), icon(o[2]), h('span', {class:'t'}, o[1]),
+        h('button', {type:'button', class:'ghost', 'aria-label':'উপরে', disabled:!i, onclick:() => { [chosen[i - 1], chosen[i]] = [chosen[i], chosen[i - 1]]; save(); }}, '↑'),
+        h('button', {type:'button', class:'ghost', 'aria-label':'নিচে', disabled:i === chosen.length - 1, onclick:() => { [chosen[i + 1], chosen[i]] = [chosen[i], chosen[i + 1]]; save(); }}, '↓'),
+        h('button', {type:'button', class:'danger', 'aria-label':o[1] + ' সরান', onclick:() => { chosen = chosen.filter(x => x !== to); save(); }}, '✕'));
+      const grip = li.querySelector('.grip');
+      grip.onpointerdown = e => {
+        e.preventDefault(); grip.setPointerCapture(e.pointerId); li.classList.add('drag');
+        grip.onpointermove = ev => {
+          const over = [...list_.children].find(x => x !== li && ev.clientY > x.getBoundingClientRect().top && ev.clientY < x.getBoundingClientRect().bottom);
+          if (over) list_.insertBefore(li, ev.clientY < over.getBoundingClientRect().top + over.offsetHeight / 2 ? over : over.nextSibling);
+        };
+        grip.onpointerup = grip.onpointercancel = () => {
+          grip.onpointermove = grip.onpointerup = grip.onpointercancel = null; li.classList.remove('drag');
+          chosen = [...list_.children].map(x => x.dataset.to); save();
+        };
+      };
+      return li;
+    }));
+    box.replaceChildren(
+      h('div', {class:'card'}, h('h4', {}, 'আপনার বাটন (' + num(chosen.length) + '/৩)'), h('p', {class:'muted'}, '☰ ধরে টেনে ক্রম বদলান, অথবা ↑ ↓ চাপুন।'), chosen.length ? list_ : h('p', {class:'muted'}, 'এখনো কোনো বাটন যোগ করা হয়নি।'),
+        h('button', {type:'button', class:'ghost', onclick:() => { chosen = []; save(); }}, 'আগের মতো করুন')),
+      h('div', {class:'card'}, h('h4', {}, 'যোগ করতে চাপ দিন'), chosen.length >= 3 ? h('p', {class:'muted'}, 'সর্বোচ্চ ৩টা। আগে একটা সরান।') : null,
+        h('div', {class:'pickgrid'}, BAR_OPTIONS.filter(o => !chosen.includes(o[0])).map(o => h('button', {type:'button', class:'ghost', disabled:chosen.length >= 3,
+          onclick:() => { chosen.push(o[0]); save(); }}, '+ ' + o[1])))));
+  };
+  page('নিচের বার সাজান', box);
+  paint();
+}
 function route(keepScroll) {
   draw++;
   $('drawer').hidden = true;
   const [name, arg, sub] = location.hash.slice(1).split('/');
-  const pages = {gallery, profile:() => profile(arg), c:() => category(arg), mela:() => mela(arg, sub), search, post:() => post(arg), edit:() => editForm(arg), add:() => addForm(arg), somiti, settings, login, queue, contact:() => category('contact')};
+  const pages = {bar:barPage, people, gallery, profile:() => profile(arg), c:() => category(arg), mela:() => mela(arg, sub), search, post:() => post(arg), edit:() => editForm(arg), add:() => addForm(arg), somiti, settings, login, queue, contact:() => category('contact')};
   (pages[name] || home)();
-  [...$('nav').children].forEach(a => a.classList.toggle('on', a.hash === '#' + (pages[name] ? name : 'home')));
+  const cur = location.hash.split('/').slice(0, 2).join('/') || '#home', fallback = pages[name] ? '#' + name : '#home';
+  [...$('nav').children].forEach(a => { const to = a.getAttribute('href'); a.classList.toggle('on', to === cur || (!to.includes('/') && to === '#' + name) || (to === '#home' && !pages[name])); });
   if (keepScroll !== true) scrollTo(0, 0);
 }
 
@@ -1410,6 +1609,8 @@ async function who(session) {
   if (user) {
     const { data } = await db.from('admins').select('role').eq('user_id', user.id).maybeSingle();
     role = data?.role || null;
+    const rr = await db.rpc('admin_roles');
+    ROLES = Object.fromEntries((rr.data || []).map(x => [x.user_id, x.role]));
     await db.from('profiles').upsert({user_id:user.id, name:(user.user_metadata?.name || '').slice(0, 80)}, {onConflict:'user_id', ignoreDuplicates:true});
   }
 }
@@ -1433,7 +1634,15 @@ $('share').onclick = async () => {
 };
 try { if (localStorage.getItem('dark') === '1') document.documentElement.classList.add('dark'); } catch {}
 window.onhashchange = route;
+renderNav();
 route();
+try {
+  const splash = $('splash');
+  if (sessionStorage.getItem('seen') || matchMedia('(prefers-reduced-motion: reduce)').matches) splash.remove();
+  else { sessionStorage.setItem('seen', '1'); setTimeout(() => splash.remove(), 2600); }
+} catch { $('splash').remove(); }
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+addEventListener('online', () => route(true)); addEventListener('offline', () => route(true));
 if (db) Promise.all([
   loadMela().catch(() => {}),
   db.auth.getSession().then(({data}) => data.session && who(data.session))
