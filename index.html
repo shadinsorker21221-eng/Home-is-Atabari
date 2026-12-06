@@ -341,7 +341,8 @@ function say(text) {
   clearTimeout(timer); timer = setTimeout(() => t.hidden = true, 6000);
 }
 const photoUrl = path => db.storage.from('photos').getPublicUrl(path).data.publicUrl;
-const owner = () => role === 'owner';
+const owner = () => !!role;
+const boss = () => role === 'owner';
 
 async function list(filter) {
   if (!db) return {data:[], error:{message:'ইন্টারনেট সংযোগ দেখে পেজটি রিফ্রেশ করুন'}};
@@ -1090,7 +1091,7 @@ function melaMoney(season) {
     const part = (k, head) => {
       const list_ = rows.data.filter(r => r.kind === k);
       return [h('h4', {}, head), list_.length ? list_.map(r => h('div', {class:'row'}, h('span', {}, r.title), h('b', {}, taka(r.amount),
-        owner() && h('button', {type:'button', class:'ghost', 'aria-label':r.title + ' মুছুন', onclick:async () => {
+        boss() && h('button', {type:'button', class:'ghost', 'aria-label':r.title + ' মুছুন', onclick:async () => {
           if (!confirm('"' + r.title + '" মুছবেন?')) return;
           const res = await db.from('mela_money').delete().eq('id', r.id);
           if (res.error) say('মোছা যায়নি: ' + res.error.message); else load();
@@ -1099,7 +1100,7 @@ function melaMoney(season) {
     box.replaceChildren(...[part('income', 'চাঁদা ও আয়'), part('expense', 'খরচ')].flat(Infinity));
   };
   page('চাঁদা ও খরচ · Season ' + season, h('a', {class:'btn ghost', href:'#mela'}, 'মিলনমেলা'), total, box,
-    owner() && h('form', {class:'card', onsubmit:async e => {
+    boss() && h('form', {class:'card', onsubmit:async e => {
       e.preventDefault();
       const { error } = await db.from('mela_money').insert({season, kind:kind.value, title:what.value.trim(), amount:Math.round(+amount.value)});
       if (error) say('সেভ হয়নি: ' + error.message); else { what.value = amount.value = ''; say('হিসাবে যোগ হয়েছে।'); load(); }
@@ -1385,6 +1386,10 @@ function profile(arg) {
       h('div', {class:'cover'}, p.cover && h('img', {src:photoUrl(p.cover), alt:'কভার ছবি'})),
       h('div', {class:'me'}, pic(p), h('h3', {}, p.name || 'ব্যবহারকারী', badges(id, p), donorBadge), p.bio && h('p', {class:'muted'}, p.bio),
         mine && h('a', {class:'btn', href:'#profile/edit'}, 'প্রোফাইল সাজান'),
+        boss() && !mine && ROLES[id] !== 'owner' && h('button', {type:'button', class:'ghost', onclick:async () => {
+          const res = await db.rpc('set_admin', {target:id, make:!ROLES[id]});
+          if (res.error) say('হয়নি: ' + res.error.message); else { ROLES[id] = ROLES[id] ? undefined : 'editor'; say(ROLES[id] ? 'অ্যাডমিন বানানো হয়েছে।' : 'অ্যাডমিন সরানো হয়েছে।'); route(true); }
+        }}, ROLES[id] ? 'অ্যাডমিন সরান' : 'অ্যাডমিন বানান'),
         owner() && !ROLES[id] && h('button', {type:'button', class:'ghost', onclick:async () => {
           const res = await db.from('profiles').update({badge:p.badge === 'verified' ? '' : 'verified'}).eq('user_id', id);
           if (res.error) say('হয়নি: ' + res.error.message); else { say('সেভ হয়েছে।'); route(true); }
@@ -1459,32 +1464,83 @@ function profileForm() {
   });
 }
 
+function authMessage(err) {
+  const m = (err.message || '').toLowerCase();
+  if (m.includes('rate') || err.status === 429) return 'অনেকে একসাথে চেষ্টা করছে। এক মিনিট পর আবার চেষ্টা করুন।';
+  if (m.includes('fetch') || m.includes('network')) return 'ইন্টারনেট সংযোগ দেখুন।';
+  if (m.includes('password')) return 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।';
+  return 'প্রবেশ করা যায়নি: ' + err.message;
+}
 function login() {
   if (user) { location.hash = '#settings'; return; }
-  const name = h('input', {id:'rname', placeholder:'আপনার নাম (নতুন অ্যাকাউন্টের জন্য)', maxlength:80, autocomplete:'name'});
-  const id = h('input', {id:'lid', placeholder:'মোবাইল নম্বর (অ্যাডমিন: ইমেইলও চলবে)', autocomplete:'username', required:true});
+  const id = h('input', {id:'lid', placeholder:'মোবাইল নম্বর অথবা Gmail', autocomplete:'username', required:true, inputmode:'email', autocapitalize:'none'});
   const pass = h('input', {id:'lpass', type:'password', placeholder:'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)', autocomplete:'current-password', minlength:6, required:true});
-  const go = async signup => {
-    if (!form.reportValidity()) return;
-    let value = id.value.trim();
-    if (!value.includes('@')) {
+  const eye = h('button', {type:'button', class:'ghost', 'aria-label':'পাসওয়ার্ড দেখুন', onclick:() => { pass.type = pass.type === 'password' ? 'text' : 'password'; eye.textContent = pass.type === 'password' ? '👁 দেখুন' : '🙈 লুকান'; }}, '👁 দেখুন');
+  const send = h('button', {}, 'প্রবেশ করুন');
+  const form = h('form', {class:'card', onsubmit:async e => {
+    e.preventDefault();
+    let value = id.value.trim().toLowerCase();
+    if (value.includes('@')) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) { say('সঠিক ইমেইল লিখুন।'); return; }
+    } else {
       value = value.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[\s-]/g, '').replace(/^\+?88/, '');
-      if (!/^01\d{9}$/.test(value)) { say('১১ সংখ্যার সঠিক মোবাইল নম্বর দিন।'); return; }
+      if (!/^01\d{9}$/.test(value)) { say('১১ সংখ্যার সঠিক মোবাইল নম্বর বা ইমেইল লিখুন।'); return; }
       value += PHONE_DOMAIN;
-    } else if (signup) { say('নতুন অ্যাকাউন্টে মোবাইল নম্বর দিন।'); return; }
-    if (signup && !name.value.trim()) { say('আপনার নাম লিখুন।'); return; }
-    const res = signup
-      ? await db.auth.signUp({email:value, password:pass.value, options:{data:{name:name.value.trim()}}})
-      : await db.auth.signInWithPassword({email:value, password:pass.value});
-    if (res.error) { say((signup ? 'অ্যাকাউন্ট খোলা যায়নি: ' : 'লগইন হয়নি: ') + res.error.message); return; }
+    }
+    send.disabled = true;
+    let fresh = false;
+    let res = await db.auth.signInWithPassword({email:value, password:pass.value});
+    if (res.error && /invalid login/i.test(res.error.message)) {
+      const up = await db.auth.signUp({email:value, password:pass.value, options:{data:{name:''}}});
+      if (up.error && /already|registered|exists/i.test(up.error.message)) { say('এই নম্বর বা ইমেইলে অ্যাকাউন্ট আছে, কিন্তু পাসওয়ার্ড মেলেনি। পাসওয়ার্ড ভুলে গেলে অ্যাডমিনকে জানান।'); send.disabled = false; return; }
+      res = up; fresh = !up.error;
+    }
+    send.disabled = false;
+    if (res.error) { say(authMessage(res.error)); return; }
     if (!res.data.session) { say('অ্যাকাউন্ট চালু হয়নি। অ্যাডমিনকে জানান।'); return; }
     await who(res.data.session);
-    location.hash = '#home';
-  };
-  const form = h('form', {class:'card', onsubmit:e => { e.preventDefault(); go(false); }}, id, pass, name,
-    h('button', {}, 'লগইন'), h('button', {type:'button', class:'ghost', onclick:() => go(true)}, 'নতুন অ্যাকাউন্ট খুলুন'),
-    h('p', {class:'muted'}, 'পাসওয়ার্ড ভুলে গেলে অ্যাডমিনের সাথে যোগাযোগ করুন।'));
-  page('লগইন', form);
+    if (fresh) { say('অ্যাকাউন্ট খোলা হয়ে গেছে। এবার আপনার নাম দিন।'); location.hash = '#profile/edit'; } else location.hash = '#home';
+  }}, h('label', {class:'field'}, 'মোবাইল নম্বর বা Gmail', id), h('label', {class:'field'}, 'পাসওয়ার্ড', pass), eye, send,
+    h('p', {class:'muted'}, 'নতুন হলে আলাদা কিছু করতে হবে না, এই দুটো দিয়ে প্রবেশ করলেই অ্যাকাউন্ট খুলে যাবে। পরের বার একই নম্বর ও পাসওয়ার্ড দিন।'),
+    h('p', {class:'muted'}, 'পাসওয়ার্ড ভুলে গেলে অ্যাডমিনকে ফোন বা WhatsApp-এ জানান, তিনি নতুন পাসওয়ার্ড দিয়ে দেবেন।'));
+  page('প্রবেশ করুন', form);
+}
+
+function statsPage() {
+  if (!role) { location.hash = '#login'; return; }
+  const box = h('div', {}, h('p', {class:'muted'}, 'লোড হচ্ছে…'));
+  page('সাইটের পরিসংখ্যান', box);
+  const my = draw;
+  Promise.all([db.rpc('site_stats'), db.rpc('recent_users')]).then(([a, b]) => {
+    if (my !== draw) return;
+    if (a.error) { box.replaceChildren(failed(a.error)); return; }
+    const t = a.data?.[0] || a.data || {};
+    const cell = (l, v) => h('div', {}, l, h('b', {}, num(v || 0)));
+    box.replaceChildren(
+      h('h3', {}, 'অ্যাকাউন্ট'), h('div', {class:'sum'}, cell('মোট অ্যাকাউন্ট', t.total), cell('এখন সক্রিয়', t.online), cell('আজ এসেছে', t.today), cell('গত ৭ দিনে', t.week), cell('আজ নতুন', t.new_today)),
+      h('h3', {}, 'দর্শক (লগইন ছাড়াসহ)'), h('div', {class:'sum'}, cell('আজ', t.visitors_today), cell('মোট ফোন', t.visitors_total)),
+      h('h3', {}, 'গত ২৪ ঘণ্টায় যারা এসেছে'),
+      ...(b.error ? [failed(b.error)] : b.data.length ? b.data.map(x => h('a', {class:'card who', href:'#profile/' + x.user_id}, pic(null),
+        h('span', {}, h('strong', {}, x.name || 'নাম নেই'), badges(x.user_id, null), h('small', {}, Date.now() - Date.parse(x.last_seen) < 6 * 6e4 ? '🟢 এখন সক্রিয়' : stamp(x.last_seen))))) : [h('p', {class:'card muted'}, 'কেউ আসেনি।')]));
+  });
+}
+
+function resetPage() {
+  if (!role) { location.hash = '#login'; return; }
+  const who_ = h('input', {id:'rwho', placeholder:'মোবাইল নম্বর বা ইমেইল', required:true, autocapitalize:'none'});
+  const pw = h('input', {id:'rpass', placeholder:'নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)', minlength:6, required:true});
+  page('পাসওয়ার্ড রিসেট', h('form', {class:'card', onsubmit:async e => {
+    e.preventDefault();
+    let value = who_.value.trim();
+    if (!value.includes('@')) {
+      value = value.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[\s-]/g, '').replace(/^\+?88/, '');
+      if (!/^01\d{9}$/.test(value)) { say('সঠিক মোবাইল নম্বর বা ইমেইল দিন।'); return; }
+      value += PHONE_DOMAIN;
+    }
+    const { error } = await db.rpc('reset_password', {who:value, newpass:pw.value});
+    if (error) say('হয়নি: ' + error.message); else { say('পাসওয়ার্ড বদলানো হয়েছে। ওই মানুষকে নতুন পাসওয়ার্ডটা জানিয়ে দিন।'); pw.value = ''; }
+  }}, h('p', {class:'muted'}, 'কেউ পাসওয়ার্ড ভুলে গেলে তাকে চিনে নিশ্চিত হয়ে নতুন পাসওয়ার্ড বসান। সে লগইন করে সেটিংস থেকে নিজের পছন্দের পাসওয়ার্ড দিয়ে নেবে।'),
+    h('label', {class:'field'}, 'কার অ্যাকাউন্ট', who_), h('label', {class:'field'}, 'নতুন পাসওয়ার্ড', pw), h('button', {class:'wide'}, 'পাসওয়ার্ড বদলান')));
 }
 
 function settings() {
@@ -1497,7 +1553,7 @@ function settings() {
   if (user) {
     const pass = h('input', {id:'newpass', type:'password', placeholder:'নতুন পাসওয়ার্ড (বদলাতে চাইলে)', autocomplete:'new-password'});
     account.push(h('div', {class:'card'}, h('h4', {}, 'অ্যাকাউন্ট'),
-      h('p', {class:'muted'}, (user.email || '').replace(PHONE_DOMAIN, '') + (role ? ' · ' + (owner() ? 'প্রধান অ্যাডমিন' : 'অ্যাডমিন') : '')),
+      h('p', {class:'muted'}, (user.email || '').replace(PHONE_DOMAIN, '') + (role ? ' · ' + (boss() ? 'প্রধান অ্যাডমিন' : 'অ্যাডমিন') : '')),
       pass,
       h('button', {type:'button', onclick:async () => {
         if (pass.value.length < 6) { say('কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।'); return; }
@@ -1506,7 +1562,7 @@ function settings() {
         user = data.user; pass.value = ''; say('সেভ হয়েছে।');
       }}, 'পাসওয়ার্ড বদলান'),
       h('button', {type:'button', class:'ghost', onclick:async () => { await db.auth.signOut(); await who(null); location.hash = '#home'; }}, 'লগআউট'),
-      !owner() && h('button', {type:'button', class:'danger', onclick:async () => {
+      !boss() && h('button', {type:'button', class:'danger', onclick:async () => {
         if (!confirm('অ্যাকাউন্ট স্থায়ীভাবে মুছবেন? আগে জমা দেওয়া তথ্য থেকে যাবে।')) return;
         const mine = (await db.from('profiles').select('avatar,cover').eq('user_id', user.id).maybeSingle()).data;
         const paths = [mine?.avatar, mine?.cover].filter(Boolean);
@@ -1518,6 +1574,8 @@ function settings() {
   }
   page('সেটিংস',
     owner() && h('a', {class:'btn', href:'#queue'}, 'অনুমোদনের অপেক্ষায় থাকা তথ্য'),
+    owner() && h('a', {class:'btn', href:'#stats'}, '📊 সাইটের পরিসংখ্যান'),
+    owner() && h('a', {class:'btn ghost', href:'#reset'}, '🔑 পাসওয়ার্ড রিসেট'),
     h('div', {class:'card'}, h('h4', {}, 'নিচের বার'), h('p', {class:'muted'}, 'নিচের বারে নিজের পছন্দের আরও ৩টা বাটন রাখুন।'), h('a', {class:'btn', href:'#bar'}, 'নিচের বার সাজান')),
     owner() && (() => {
       const sel = h('select', {id:'hadj'}, [-2, -1, 0, 1, 2].map(n => h('option', {value:n}, n > 0 ? '+' + n + ' দিন' : n + ' দিন')));
@@ -1596,7 +1654,7 @@ function route(keepScroll) {
   draw++;
   $('drawer').hidden = true;
   const [name, arg, sub] = location.hash.slice(1).split('/');
-  const pages = {bar:barPage, people, gallery, profile:() => profile(arg), c:() => category(arg), mela:() => mela(arg, sub), search, post:() => post(arg), edit:() => editForm(arg), add:() => addForm(arg), somiti, settings, login, queue, contact:() => category('contact')};
+  const pages = {stats:statsPage, reset:resetPage, bar:barPage, people, gallery, profile:() => profile(arg), c:() => category(arg), mela:() => mela(arg, sub), search, post:() => post(arg), edit:() => editForm(arg), add:() => addForm(arg), somiti, settings, login, queue, contact:() => category('contact')};
   (pages[name] || home)();
   const cur = location.hash.split('/').slice(0, 2).join('/') || '#home', fallback = pages[name] ? '#' + name : '#home';
   [...$('nav').children].forEach(a => { const to = a.getAttribute('href'); a.classList.toggle('on', to === cur || (!to.includes('/') && to === '#' + name) || (to === '#home' && !pages[name])); });
@@ -1612,6 +1670,7 @@ async function who(session) {
     const rr = await db.rpc('admin_roles');
     ROLES = Object.fromEntries((rr.data || []).map(x => [x.user_id, x.role]));
     await db.from('profiles').upsert({user_id:user.id, name:(user.user_metadata?.name || '').slice(0, 80)}, {onConflict:'user_id', ignoreDuplicates:true});
+    db.rpc('touch_seen');
   }
 }
 
@@ -1636,6 +1695,16 @@ try { if (localStorage.getItem('dark') === '1') document.documentElement.classLi
 window.onhashchange = route;
 renderNav();
 route();
+try {
+  const day = new Date().toISOString().slice(0, 10);
+  if (db && localStorage.getItem('vday') !== day) {
+    let dev = localStorage.getItem('dev');
+    if (!dev) { dev = (crypto.randomUUID?.() || String(Math.random()).slice(2) + Date.now()).replace(/-/g, '').slice(0, 32); localStorage.setItem('dev', dev); }
+    db.rpc('count_visit', {d:dev}).then(r => { if (!r.error) localStorage.setItem('vday', day); });
+  }
+} catch {}
+const ping = () => { if (db && user && !document.hidden) db.rpc('touch_seen'); };
+setInterval(ping, 4 * 6e4); document.addEventListener('visibilitychange', ping);
 try {
   const splash = $('splash');
   if (sessionStorage.getItem('seen') || matchMedia('(prefers-reduced-motion: reduce)').matches) splash.remove();
