@@ -232,6 +232,10 @@ input,select,textarea{border-radius:14px}
 
 .hdate{font-size:.74rem;line-height:1.5;padding:0 14px}
 :root.dark .tile{color:var(--fg)}
+.hasnb{position:relative}.nb{position:absolute;top:6px;right:8px;min-width:22px;padding:1px 8px;border-radius:99px;background:#16a34a;color:#fff;font-size:.72rem;font-weight:700;line-height:1.6;z-index:3;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}.nb.red{background:#e11d48}
+.qhead{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px}.qhead b{font-size:2.4rem;color:#e11d48;line-height:1}.qcard{border-left:4px solid #e11d48;padding-left:8px;margin:14px 0}.qsec{font-weight:700;margin:0 0 4px;color:#e11d48}.qcard button:not(.danger):not(.ghost){background:#16a34a;color:#fff;padding:12px 22px;font-weight:700}.qcard button.danger{padding:12px 18px}
+.pendnote{background:#fff1f2;border:1px solid #fecdd3;color:#be123c;border-radius:12px;padding:8px 12px;font-weight:600}.redcell b{color:#e11d48}
+.drawer div{overflow-y:auto}.credit{margin:18px 6px 8px;font-size:.8rem;text-align:center;opacity:.8;line-height:1.8}.drawer .credit a{display:inline;width:auto;padding:0;border:0;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -246,6 +250,8 @@ input,select,textarea{border-radius:14px}
   <a href="#c/complaint"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>অভিযোগ ও পরামর্শ</a>
   <button type="button" id="install"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>অ্যাপ ইনস্টল</button>
   <a href="#contact"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>যোগাযোগ</a>
+  <button type="button" id="logout" hidden>🚪 লগআউট</button>
+  <p class="credit">বানিয়েছেন সাদিকুর রহমান স্বাধীন<br><a href="#profile" id="devlink">Developed by Sadikur Rahman Shadin</a></p>
 </div></div>
 <div id="toast" role="status" hidden></div>
 
@@ -374,7 +380,9 @@ const boss = () => role === 'owner';
 
 async function list(filter) {
   if (!db) return {data:[], error:{message:'ইন্টারনেট সংযোগ দেখে পেজটি রিফ্রেশ করুন'}};
-  return filter(db.from('entries').select('*, likes(count), comments(count)')).order('created_at', {ascending:false});
+  const res = await filter(db.from('entries').select('*, likes(count), comments(count)')).order('created_at', {ascending:false});
+  if (owner() && res.data) res.data.sort((a, b) => (b.status === 'pending') - (a.status === 'pending'));
+  return res;
 }
 function failed(error) { return h('p', {class:'card muted'}, 'তথ্য লোড করা যায়নি: ' + error.message); }
 function empty(cat) {
@@ -524,7 +532,8 @@ async function fill(box, cats, emptyCat) {
   const my = draw;
   const { data, error } = await list(q => q.in('category', cats));
   if (my !== draw) return;
-  box.replaceChildren(...(error ? [failed(error)] : data.length ? data.map(r => card(r)) : [empty(emptyCat)]));
+  const pend = !error && owner() ? data.filter(r => r.status === 'pending' && r.category !== 'complaint').length : 0;
+  box.replaceChildren(...(error ? [failed(error)] : data.length ? [pend ? h('p', {class:'pendnote'}, '⏳ ' + num(pend) + 'টি পোস্ট অনুমোদনের অপেক্ষায় (সবার উপরে)') : null, ...data.map(r => card(r))] : [empty(emptyCat)]));
 }
 
 function title() {
@@ -662,6 +671,7 @@ function home() {
       h('span', {}, next.name, h('br'), bnDate(next.event_date)),
       h('b', {}, days ? days.toLocaleString('bn-BD') + ' দিন বাকি' : 'আজ')));
   });
+  refreshBadges();
 }
 
 function numbers() {
@@ -966,11 +976,14 @@ function editForm(id) {
           const up = await db.storage.from('photos').upload(path, await compress(picked), {contentType:'image/jpeg'});
           if (up.error) throw up.error;
         }
-        const res = await db.from('entries').update({
+        const patch = st => db.from('entries').update({
           name:name.value.trim(), phone:phone.value.trim(), address:address.value.trim(), details:details.value.trim(),
           event_date:date.value || null, blood_group:row.category === 'donor' ? group.value : '', photo:path,
-          consent:consent.checked, status:owner() ? row.status : 'pending'
+          consent:consent.checked, status:st
         }).eq('id', row.id).select();
+        const want = !owner() && path !== row.photo ? 'pending' : row.status;
+        let res = await patch(want);
+        if (res.error && want !== 'pending' && !owner()) res = await patch('pending');
         if (res.error) throw res.error;
         if (!res.data.length) throw new Error('অনুমতি নেই');
         if (picked && row.photo && owner()) await db.storage.from('photos').remove([row.photo]);
@@ -1261,7 +1274,25 @@ function addForm(preset) {
   if (!allowed(preset)) {
     const extra = ['notice','cover','about','contact','somiti_about','somiti_committee','somiti_notice','somiti_contact','sehri','eid','iftar_host'].filter(allowed);
     const group = (head, tiles) => tiles.length ? h('section', {}, h('h3', {}, head), h('div', {class:'grid'}, tiles)) : null;
-    return page('তথ্য দিন', h('div', {class:'formhead'}, icon('circle-plus'), h('div', {}, h('h3', {}, 'কী দিতে চান?'), h('p', {}, 'নিচ থেকে বিভাগে চাপ দিন'))),
+    const all = SECTIONS.flatMap(x => x[1]).filter(c => allowed(c[0]));
+    const found = h('div', {class:'grid'}), recent = h('div', {}, h('p', {class:'muted'}, 'লোড হচ্ছে…'));
+    const q = h('input', {type:'search', placeholder:'কোন বিভাগে পোস্ট করবেন? লিখে খুঁজুন'});
+    q.oninput = () => {
+      const s = q.value.trim().toLowerCase(), hit = s ? all.filter(c => c[1].toLowerCase().includes(s)) : [];
+      found.replaceChildren(...(s && !hit.length ? [h('p', {class:'muted'}, 'এই নামে কোনো বিভাগ নেই।')] : hit.map(c => tile(c[0]))));
+      recent.hidden = !!s;
+    };
+    const my = draw;
+    list(x => x.not('category', 'in', '(complaint,mela_date,mela_season,hijri_adj,cover)').limit(8)).then(({data, error}) => {
+      if (my !== draw) return;
+      recent.replaceChildren(h('h3', {}, 'সাম্প্রতিক পোস্ট'), ...(error || !data.length ? [h('p', {class:'muted'}, 'এখনো কোনো পোস্ট নেই।')]
+        : data.map(r => h('a', {class:'card who', href:'#post/' + r.id}, h('span', {}, h('strong', {}, secName(r.category)),
+            h('small', {}, [r.name, r.by_name, bnDate(r.created_at), r.status === 'pending' && 'অপেক্ষায়'].filter(Boolean).join(' · ')))))));
+    });
+    const pinned = h('div', {class:'four'}, [['#add/mela' + melaSeason() + '_photo','party-popper','মিলনমেলা'], ['#add/news_atabari','images','এক নজরে আটাবাড়ী'],
+      role && ['#add/cover','info','Home Is Atabari (ব্যাকগ্রাউন্ড ছবি)'], role && ['#add/somiti_notice','handshake','সমবায় সমিতি']].filter(Boolean)
+      .map(([to, ic, label]) => h('a', {href:to}, icon(ic), h('span', {}, label))));
+    return page('তথ্য দিন', q, found, recent, pinned, h('div', {class:'formhead'}, icon('circle-plus'), h('div', {}, h('h3', {}, 'কী দিতে চান?'), h('p', {}, 'নিচ থেকে বিভাগে চাপ দিন'))),
       group('বেশি দরকারি', [tile('news_atabari', 'খবর বা ছবি'), tile('donor', 'রক্তদাতা'), tile('death'), tile('lost'), tile('event'), tile('complaint', 'অভিযোগ'),
         tile('mela' + melaSeason() + '_photo', 'মেলার ছবি'), tile('mela' + melaSeason() + '_memory', 'মেলার স্মৃতি')]),
       group('অ্যাডমিন', extra.map(c => tile(c))),
@@ -1354,7 +1385,7 @@ function addForm(preset) {
         send.disabled = false; return;
       }
     }
-    let done = 0, failed_ = null;
+    let done = 0, failed_ = null, anyPending = false;
     const jobs = picked.length ? picked : [null];
     const run = async idx => {
       const one = jobs[idx];
@@ -1365,14 +1396,16 @@ function addForm(preset) {
         const up = await db.storage.from('photos').upload(path, blob, {contentType:'image/jpeg'});
         if (up.error) throw up.error;
       }
-      const { error } = await db.from('entries').insert({
+      const rowData = {
         category:preset, name:name.value.trim() || 'ছবি', phone:tel, address:kind === 'schedule' ? stime.value : hasAddress ? address.value.trim() : '',
         details:idx ? '' : text, blood_group:['donor','blood_need'].includes(preset) ? group.value : '', photo:path,
-        consent:consent.checked, status:owner() && !secret ? 'approved' : 'pending',
+        consent:consent.checked, status:secret ? 'pending' : owner() || !(path || link) ? 'approved' : 'pending',
         event_date:DATED[preset] ? when.value || null : null
-      });
+      };
+      let { error } = await db.from('entries').insert(rowData);
+      if (error && rowData.status === 'approved' && !owner()) { rowData.status = 'pending'; ({ error } = await db.from('entries').insert(rowData)); }
       if (error) { if (path) db.storage.from('photos').remove([path]); throw error; }
-      done++;
+      done++; if (rowData.status === 'pending') anyPending = true;
       if (jobs.length > 1) say(num(done) + '/' + num(jobs.length) + ' জমা হয়েছে…');
     };
     try {
@@ -1381,7 +1414,7 @@ function addForm(preset) {
         while (!failed_ && next < jobs.length) { const idx = next++; try { await run(idx); } catch (e) { failed_ = e; } }
       }));
       if (failed_) throw failed_;
-      say(secret ? 'আপনার লেখা অ্যাডমিনের কাছে পৌঁছেছে।' : owner() ? 'প্রকাশ হয়েছে।' : 'জমা হয়েছে। অ্যাডমিন অনুমোদন করলে সবাই দেখবে।');
+      say(secret ? 'আপনার লেখা অ্যাডমিনের কাছে পৌঁছেছে।' : owner() || !anyPending ? 'প্রকাশ হয়েছে।' : 'জমা হয়েছে। ছবি/ভিডিও অ্যাডমিন অনুমোদন করলে সবাই দেখবে।');
       form.reset(); files = []; showPicked();
     } catch (err) { say((done ? done + 'টা জমা হয়েছে, বাকিটা হয়নি: ' : 'জমা হয়নি: ') + err.message); }
     send.disabled = false;
@@ -1559,38 +1592,58 @@ function login() {
 
 function adminPage() {
   if (!role) { location.hash = '#home'; return; }
-  const count = h('strong', {}, '…');
-  db.from('entries').select('id', {count:'exact', head:true}).eq('status', 'pending').then(r => { count.textContent = r.error ? '?' : num(r.count || 0); });
-  const hijri = (() => {
-      const sel = h('select', {id:'hadj'}, [-2, -1, 0, 1, 2].map(n => h('option', {value:n}, n > 0 ? '+' + n + ' দিন' : n + ' দিন')));
-      sel.value = HIJRI_ADJ;
-      return h('div', {class:'card'}, h('h4', {}, 'হিজরি তারিখ সমন্বয় (শুধু অ্যাডমিন)'), h('p', {class:'muted'}, 'চাঁদ দেখার সাথে মিলিয়ে হোমের হিজরি তারিখ এক-দুই দিন আগে-পিছে করুন।'), sel,
-        h('button', {type:'button', onclick:async () => {
-          const { error } = await db.from('entries').insert({category:'hijri_adj', name:sel.value, status:'approved'});
-          if (error) say('সেভ হয়নি: ' + error.message); else { HIJRI_ADJ = +sel.value; say('সেভ হয়েছে।'); }
-        }}, 'সেভ করুন'));
-  })();
+  const cell = (l, id, cls) => h('div', {class:cls || ''}, l, h('b', {id}, '…'));
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v == null ? '?' : num(v); };
+  const tile = (to, ic, label, extra) => h('a', {class:'tile hasnb', href:to}, icon(ic), label, extra);
+  const pb = h('span', {class:'nb red', id:'a_pb', hidden:true});
+  Promise.all([db.from('entries').select('id', {count:'exact', head:true}).eq('status', 'pending').neq('category', 'complaint'), db.rpc('site_stats'), db.rpc('view_totals')]).then(([p, s, v]) => {
+    const n = p.error ? null : p.count || 0, t = s.data?.[0] || s.data || {};
+    set('a_p', n); set('a_o', s.error ? null : t.online || 0); set('a_t', s.error ? null : t.total || 0); set('a_v', v.error ? null : v.data?.[0]?.today || 0);
+    if (n) { pb.textContent = num(n); pb.hidden = false; }
+  });
   page('অ্যাডমিন প্যানেল',
-    h('a', {class:'card who', href:'#queue'}, h('span', {class:'pic'}, icon('bell')), h('span', {}, h('strong', {}, 'অনুমোদনের অপেক্ষায়'), h('small', {}, 'এত তথ্য অপেক্ষা করছে: ', count))),
-    h('a', {class:'card who', href:'#stats'}, h('span', {class:'pic'}, icon('chart-column')), h('span', {}, h('strong', {}, 'সাইটের পরিসংখ্যান'), h('small', {}, 'কতজন আছে, কতজন এসেছে'))),
-    h('a', {class:'card who', href:'#reset'}, h('span', {class:'pic'}, icon('key-round')), h('span', {}, h('strong', {}, 'পাসওয়ার্ড রিসেট'), h('small', {}, 'কেউ ভুলে গেলে নতুন পাসওয়ার্ড দিন'))),
-    hijri,
-    boss() && h('div', {class:'card'}, h('h4', {}, 'নতুন অ্যাডমিন বানাতে'), h('p', {class:'muted'}, 'আটাবাড়ীর মানুষ থেকে কারও প্রোফাইল খুলে "অ্যাডমিন বানান" চাপুন। সে নিজের নম্বর ও পাসওয়ার্ড দিয়েই ঢুকবে, আলাদা লগইন নেই। সাধারণ মানুষ অ্যাডমিনের কোনো টুল দেখবে না।'), h('a', {class:'btn', href:'#people'}, 'আটাবাড়ীর মানুষ')));
+    h('div', {class:'sum'}, cell('অপেক্ষায়', 'a_p', 'redcell'), cell('আজকের ভিউ', 'a_v'), cell('এখন সক্রিয়', 'a_o'), cell('মোট অ্যাকাউন্ট', 'a_t')),
+    h('div', {class:'grid'},
+      tile('#queue', 'bell', 'অনুমোদন', pb), tile('#users', 'users', 'নতুন আইডি ও অ্যাডমিন'), tile('#stats', 'chart-column', 'পরিসংখ্যান'),
+      tile('#reset', 'key-round', 'পাসওয়ার্ড রিসেট'), tile('#people', 'user', 'আটাবাড়ীর মানুষ'), tile('#c/complaint', 'info', 'অভিযোগ ও পরামর্শ')),
+    boss() && h('p', {class:'muted'}, 'কাউকে অ্যাডমিন বানাতে বা সরাতে "নতুন আইডি ও অ্যাডমিন" এ যান। এই প্যানেল নিচের বারে রাখতে: সেটিংস থেকে "নিচের বার সাজান"।'));
 }
-
+const adminButton = id => boss() && ROLES[id] !== 'owner' && id !== user.id ? h('button', {type:'button', class:ROLES[id] ? 'danger' : 'ghost', onclick:async e => {
+  const b = e.currentTarget; b.disabled = true;
+  const res = await db.rpc('set_admin', {target:id, make:!ROLES[id]});
+  if (res.error) { b.disabled = false; say('হয়নি: ' + res.error.message); return; }
+  ROLES[id] = ROLES[id] ? undefined : 'editor';
+  say(ROLES[id] ? 'অ্যাডমিন বানানো হয়েছে।' : 'অ্যাডমিন সরানো হয়েছে।'); route(true);
+}}, ROLES[id] ? 'অ্যাডমিন সরান' : 'অ্যাডমিন বানান') : null;
+function usersPage() {
+  if (!owner()) { location.hash = '#login'; return; }
+  const box = h('div', {}, h('p', {class:'muted'}, 'লোড হচ্ছে…'));
+  page('নতুন আইডি ও অ্যাডমিন', box);
+  const my = draw, ids = Object.keys(ROLES).filter(k => ROLES[k]);
+  Promise.all([db.rpc('all_accounts'), peopleOf(ids)]).then(([a, pm]) => {
+    if (my !== draw) return;
+    const row = (id, name, sub) => h('div', {class:'card'}, h('a', {href:'#profile/' + id}, h('strong', {}, name || 'নাম নেই'), badges(id, null), h('br'), h('small', {class:'muted'}, sub || '')), adminButton(id));
+    box.replaceChildren(
+      h('h3', {}, 'অ্যাডমিন (' + num(ids.length) + ')'), ...ids.map(id => row(id, pm[id]?.name, ROLES[id] === 'owner' ? 'প্রধান অ্যাডমিন' : 'অ্যাডমিন')),
+      h('h3', {}, 'সব অ্যাকাউন্ট (নতুন আগে)'),
+      ...(a.error ? [h('p', {class:'card muted'}, 'তালিকা আনা যায়নি। Supabase-এ SQL চালানো হয়েছে কিনা দেখুন। (' + a.error.message + ')')]
+        : a.data.length ? a.data.map(x => row(x.user_id, x.name, (Date.now() - Date.parse(x.created_at) < 864e5 ? '🆕 আজ খুলেছে · ' : 'খুলেছে ') + bnDate(x.created_at))) : [h('p', {class:'card muted'}, 'কোনো অ্যাকাউন্ট নেই।')]));
+  });
+}
 function statsPage() {
   if (!role) { location.hash = '#login'; return; }
   const box = h('div', {}, h('p', {class:'muted'}, 'লোড হচ্ছে…'));
   page('সাইটের পরিসংখ্যান', box);
   const my = draw;
-  Promise.all([db.rpc('site_stats'), db.rpc('recent_users')]).then(([a, b]) => {
+  Promise.all([db.rpc('site_stats'), db.rpc('recent_users'), db.rpc('view_totals')]).then(([a, b, v]) => {
     if (my !== draw) return;
     if (a.error) { box.replaceChildren(failed(a.error)); return; }
-    const t = a.data?.[0] || a.data || {};
+    const t = a.data?.[0] || a.data || {}, vt = v.data?.[0] || {};
     const cell = (l, v) => h('div', {}, l, h('b', {}, num(v || 0)));
     box.replaceChildren(
+      h('a', {class:'btn', href:'#users'}, 'নতুন আইডি ও অ্যাডমিন তালিকা'),
       h('h3', {}, 'অ্যাকাউন্ট'), h('div', {class:'sum'}, cell('মোট অ্যাকাউন্ট', t.total), cell('এখন সক্রিয়', t.online), cell('আজ এসেছে', t.today), cell('গত ৭ দিনে', t.week), cell('আজ নতুন', t.new_today)),
-      h('h3', {}, 'দর্শক (লগইন ছাড়াসহ)'), h('div', {class:'sum'}, cell('আজ', t.visitors_today), cell('মোট ফোন', t.visitors_total)),
+      h('h3', {}, 'দর্শক (লগইন ছাড়াসহ)'), h('div', {class:'sum'}, cell('আজ', t.visitors_today), cell('মোট ফোন', t.visitors_total), cell('আজকের ভিউ', vt.today), cell('মোট ভিউ', vt.total)),
       h('h3', {}, 'গত ২৪ ঘণ্টায় যারা এসেছে'),
       ...(b.error ? [failed(b.error)] : b.data.length ? b.data.map(x => h('a', {class:'card who', href:'#profile/' + x.user_id}, pic(null),
         h('span', {}, h('strong', {}, x.name || 'নাম নেই'), badges(x.user_id, null), h('small', {}, Date.now() - Date.parse(x.last_seen) < 6 * 6e4 ? '🟢 এখন সক্রিয়' : stamp(x.last_seen))))) : [h('p', {class:'card muted'}, 'কেউ আসেনি।')]));
@@ -1653,25 +1706,70 @@ function settings() {
     h('div', {class:'card'}, h('h4', {}, 'ডেভেলপার পরিচিতি'), h('p', {}, 'Sadikur Rahman'), h('p', {class:'muted'}, 'Home Is Atabari ওয়েবসাইটের ডেভেলপার')));
 }
 
+const secName = c => NAMES[c] || (/^mela\d+_/.test(c) ? 'মিলনমেলা' : /^somiti_/.test(c) ? 'সমবায় সমিতি' : c);
+const targetOf = c => /^mela\d+_/.test(c) ? '#mela' : /^somiti_/.test(c) ? '#somiti' : '#c/' + c;
+let NEWBY = {}, BADGE = {};
+const seenGet = () => { try { return JSON.parse(localStorage.getItem('seenIds') || 'null'); } catch { return null; } };
+async function refreshBadges() {
+  if (!db) return;
+  const my = draw; BADGE = {}; NEWBY = {};
+  if (owner()) {
+    const { data } = await db.from('entries').select('category').eq('status', 'pending').neq('category', 'complaint').limit(1000);
+    (data || []).forEach(r => { const t = targetOf(r.category); BADGE[t] = BADGE[t] || {n:0, red:true}; BADGE[t].n++; });
+  } else {
+    const since = new Date(Date.now() - 14 * 864e5).toISOString();
+    const { data } = await db.from('entries').select('id,category,added_by').eq('status', 'approved').not('category', 'in', '(complaint,mela_date,mela_season,hijri_adj,cover,poll)').gte('created_at', since).limit(500);
+    if (!data) return;
+    const set = new Set(seenGet() || data.map(r => r.id));
+    data.forEach(r => { if (!set.has(r.id) && !(user && r.added_by === user.id)) (NEWBY[targetOf(r.category)] = NEWBY[targetOf(r.category)] || []).push(r.id); });
+    try { localStorage.setItem('seenIds', JSON.stringify(data.map(r => r.id).filter(id => set.has(id)))); } catch {}
+    Object.keys(NEWBY).forEach(k => BADGE[k] = {n:NEWBY[k].length});
+  }
+  if (my === draw) paintBadges();
+}
+function paintBadges() {
+  document.querySelectorAll('.nb').forEach(x => x.remove());
+  document.querySelectorAll('#view a[href], #nav a[href]').forEach(a => {
+    const b = BADGE[a.getAttribute('href')]; if (!b) return;
+    a.classList.add('hasnb');
+    a.append(h('span', {class:'nb' + (b.red ? ' red' : '')}, b.red ? num(b.n) : num(b.n) + ' নতুন'));
+  });
+}
+function markVisit(t) {
+  const ids = NEWBY[t]; if (!ids || owner()) return;
+  const seen = new Set(seenGet() || []); ids.forEach(i => seen.add(i));
+  try { localStorage.setItem('seenIds', JSON.stringify([...seen])); } catch {}
+  delete NEWBY[t]; delete BADGE[t];
+}
 function queue() {
   if (!owner()) { location.hash = '#login'; return; }
-  const box = h('div', {});
-  page('অনুমোদনের অপেক্ষায়', box);
-  const my = draw;
-  list(q => q.eq('status', 'pending')).then(({data, error}) => {
+  const head = h('div', {class:'qhead'}), chips = h('div', {class:'chips'}), box = h('div', {}, h('p', {class:'muted'}, 'লোড হচ্ছে…'));
+  page('অনুমোদনের অপেক্ষায়', head, chips, box);
+  const my = draw; let rows = [], only = '';
+  const paint = () => {
+    const cats = [...new Set(rows.map(r => secName(r.category)))];
+    if (only && !cats.includes(only)) only = '';
+    head.replaceChildren(h('b', {}, num(rows.length)), h('span', {}, 'টি পোস্ট অনুমোদনের অপেক্ষায়'));
+    chips.replaceChildren(...(cats.length > 1 ? [['', 'সব ' + num(rows.length)], ...cats.map(c => [c, c + ' ' + num(rows.filter(r => secName(r.category) === c).length)])]
+      .map(([k, l]) => h('button', {type:'button', class:k === only ? '' : 'ghost', onclick:() => { only = k; paint(); }}, l)) : []));
+    const shown = rows.filter(r => !only || secName(r.category) === only);
+    box.replaceChildren(...(shown.length ? shown.map(r => h('div', {class:'qcard'}, h('p', {class:'qsec'}, secName(r.category)), card(r))) : [h('p', {class:'card muted'}, 'অপেক্ষায় কিছু নেই। সব অনুমোদিত ✓')]));
+  };
+  list(q => q.eq('status', 'pending').neq('category', 'complaint')).then(({data, error}) => {
     if (my !== draw) return;
-    box.replaceChildren(...(error ? [failed(error)] : data.length ? data.map(r => card(r, true)) : [h('p', {class:'card muted'}, 'অপেক্ষায় কিছু নেই।')]));
+    if (error) { box.replaceChildren(failed(error)); return; }
+    rows = data; paint();
   });
 }
 
 const BAR_OPTIONS = [['#c/donor','রক্তদাতা','droplet'],['#mela','মিলনমেলা','party-popper'],['#c/numbers','জরুরি নম্বর','siren'],['#gallery','এক নজরে','images'],
   ['#search','সার্চ','search'],['#people','মানুষ','users'],['#somiti','সমিতি','handshake'],['#c/prayer','নামাজ','clock'],['#c/weather','আবহাওয়া','cloud-sun'],
-  ['#c/news_atabari','খবর','newspaper'],['#c/blood_need','রক্ত চাই','heart-pulse'],['#c/poll','জরিপ','chart-column'],['#c/map','ম্যাপ','map-pin'],['#settings','সেটিংস','settings']];
+  ['#c/news_atabari','খবর','newspaper'],['#c/blood_need','রক্ত চাই','heart-pulse'],['#c/poll','জরিপ','chart-column'],['#c/map','ম্যাপ','map-pin'],['#settings','সেটিংস','settings'],['#admin','অ্যাডমিন','shield-check']];
 function barChoice() {
   try { return JSON.parse(localStorage.getItem('bar') || '[]').filter(x => BAR_OPTIONS.some(o => o[0] === x)).slice(0, 3); } catch { return []; }
 }
 function renderNav() {
-  const extra = barChoice().map(x => BAR_OPTIONS.find(o => o[0] === x));
+  const extra = barChoice().map(x => BAR_OPTIONS.find(o => o[0] === x)).filter(o => o[0] !== '#admin' || role);
   $('nav').replaceChildren(...[['#home','হোম','house'], ['#add','তথ্য দিন','circle-plus'], ...extra, ['#profile','প্রোফাইল','user']]
     .map(([to, label, ic]) => h('a', {href:to}, icon(ic), label)));
 }
@@ -1704,7 +1802,7 @@ function barPage() {
       h('div', {class:'card'}, h('h4', {}, 'আপনার বাটন (' + num(chosen.length) + '/৩)'), h('p', {class:'muted'}, '☰ ধরে টেনে ক্রম বদলান, অথবা ↑ ↓ চাপুন।'), chosen.length ? list_ : h('p', {class:'muted'}, 'এখনো কোনো বাটন যোগ করা হয়নি।'),
         h('button', {type:'button', class:'ghost', onclick:() => { chosen = []; save(); }}, 'আগের মতো করুন')),
       h('div', {class:'card'}, h('h4', {}, 'যোগ করতে চাপ দিন'), chosen.length >= 3 ? h('p', {class:'muted'}, 'সর্বোচ্চ ৩টা। আগে একটা সরান।') : null,
-        h('div', {class:'pickgrid'}, BAR_OPTIONS.filter(o => !chosen.includes(o[0])).map(o => h('button', {type:'button', class:'ghost', disabled:chosen.length >= 3,
+        h('div', {class:'pickgrid'}, BAR_OPTIONS.filter(o => !chosen.includes(o[0]) && (o[0] !== '#admin' || role)).map(o => h('button', {type:'button', class:'ghost', disabled:chosen.length >= 3,
           onclick:() => { chosen.push(o[0]); save(); }}, '+ ' + o[1])))));
   };
   page('নিচের বার সাজান', box);
@@ -1714,7 +1812,8 @@ function route(keepScroll) {
   draw++;
   $('drawer').hidden = true;
   const [name, arg, sub] = location.hash.slice(1).split('/');
-  const pages = {admin:adminPage, stats:statsPage, reset:resetPage, bar:barPage, people, gallery, profile:() => profile(arg), c:() => category(arg), mela:() => mela(arg, sub), search, post:() => post(arg), edit:() => editForm(arg), add:() => addForm(arg), somiti, settings, login, queue, contact:() => category('contact')};
+  markVisit(name === 'c' ? '#c/' + arg : '#' + name);
+  const pages = {users:usersPage, admin:adminPage, stats:statsPage, reset:resetPage, bar:barPage, people, gallery, profile:() => profile(arg), c:() => category(arg), mela:() => mela(arg, sub), search, post:() => post(arg), edit:() => editForm(arg), add:() => addForm(arg), somiti, settings, login, queue, contact:() => category('contact')};
   (pages[name] || home)();
   const cur = location.hash.split('/').slice(0, 2).join('/') || '#home', fallback = pages[name] ? '#' + name : '#home';
   [...$('nav').children].forEach(a => { const to = a.getAttribute('href'); a.classList.toggle('on', to === cur || (!to.includes('/') && to === '#' + name) || (to === '#home' && !pages[name])); });
@@ -1729,7 +1828,7 @@ async function who(session) {
     role = data?.role || null;
     const rr = await db.rpc('admin_roles');
     ROLES = Object.fromEntries((rr.data || []).map(x => [x.user_id, x.role]));
-    await db.from('profiles').upsert({user_id:user.id, name:(user.user_metadata?.name || '').slice(0, 80)}, {onConflict:'user_id', ignoreDuplicates:true});
+    await db.from('profiles').upsert({user_id:user.id, name:(user.user_metadata?.name || '').slice(0, 80), listed:true}, {onConflict:'user_id', ignoreDuplicates:true});
     db.rpc('touch_seen');
   }
   syncMenu();
@@ -1737,6 +1836,8 @@ async function who(session) {
 function syncMenu() {
   $('adminlink').hidden = !role;
   $('loginlink').hidden = !!user;
+  $('logout').hidden = !user;
+  renderNav();
 }
 
 let prompter = null;
@@ -1747,6 +1848,13 @@ async function install() {
   prompter.prompt(); await prompter.userChoice; prompter = null;
 }
 $('install').onclick = install;
+$('logout').onclick = async () => { $('drawer').hidden = true; await db.auth.signOut(); await who(null); location.hash = '#home'; route(true); say('লগআউট হয়েছে।'); };
+$('devlink').onclick = e => {
+  e.preventDefault(); $('drawer').hidden = true;
+  const id = Object.keys(ROLES).find(k => ROLES[k] === 'owner');
+  if (!user) { location.hash = '#login'; say('প্রোফাইল দেখতে লগইন করুন।'); } else if (id) location.hash = '#profile/' + id; else say('প্রোফাইল পাওয়া যায়নি।');
+};
+try { if (db && !sessionStorage.getItem('vw')) { sessionStorage.setItem('vw', '1'); db.rpc('count_view'); } } catch {}
 $('drawer').onclick = e => { if (e.target.id === 'drawer' || e.target.closest('a')) $('drawer').hidden = true; };
 $('share').onclick = async () => {
   const url = location.href.split('#')[0];
