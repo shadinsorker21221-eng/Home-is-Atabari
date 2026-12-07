@@ -255,6 +255,7 @@ input,select,textarea{border-radius:14px}
 .drawer div{overflow-y:auto}.credit{margin:18px 6px 8px;font-size:.8rem;text-align:center;opacity:.8;line-height:1.8}.drawer .credit a{display:inline;width:auto;padding:0;border:0;text-decoration:underline}
 .acc a{text-decoration:none;display:block;color:var(--fg)}.acc small{display:block;margin:4px 0 8px;line-height:1.5}.acc button{margin-top:2px}.aid{color:#0b5a43!important;font-weight:600}.dark .aid{color:#6ee7b7!important}
 .addtop{margin-left:auto;display:inline-flex;align-items:center;gap:5px;background:#fff;color:#0b5a43!important;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 12px;border-radius:99px}.addtop svg{width:18px;height:18px}.gcount{font-weight:700;color:var(--main);margin:6px 2px 10px}
+.pushbar{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:60;background:var(--card,#fff);color:var(--fg);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;border:1px solid var(--line,#d7e6df)}.pushbar>svg{color:var(--main);width:26px;height:26px}.pushbar p{flex:1;margin:0;min-width:180px;font-size:.92rem}.pushbar div{display:flex;gap:8px;margin-left:auto}.swrow{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line,#e3eee8)}.swrow input{width:22px;height:22px;flex:none}.swrow small{display:block;margin-top:2px}
 </style>
 </head>
 <body>
@@ -1761,6 +1762,93 @@ function resetPage() {
     h('label', {class:'field'}, 'কার অ্যাকাউন্ট', who_), h('label', {class:'field'}, 'নতুন পাসওয়ার্ড', pw), h('button', {class:'wide'}, 'পাসওয়ার্ড বদলান')));
 }
 
+
+// ===== নোটিফিকেশন =====
+const VAPID = 'BFWRrbrwiv3o5Zu7pzwalrUlCI8RATTumsJuxXH6C3kpa2tZfQsE063nmQnceXulJXHiOJRJc7kzWG8PnW0sR4M';
+const NGROUPS = [['news','খবর'],['death','শোক সংবাদ'],['blood','রক্ত চাই ও রক্তদাতা'],['lost','হারানো বিজ্ঞপ্তি'],['notice','নোটিশ'],['event','অনুষ্ঠান, মাহফিল, খেলা'],
+  ['mela','মিলনমেলা'],['gallery','এক নজরে আটাবাড়ী'],['somiti','সমবায় সমিতি'],['school','শিক্ষা'],['other','অন্যান্য']];
+const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const keyBytes = b => Uint8Array.from(atob(b.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function pushSub(create) {
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub && create) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:keyBytes(VAPID)});
+  return sub;
+}
+async function pushSave(sub) {
+  const j = sub.toJSON();
+  return db.rpc('save_push', {e:sub.endpoint, p:j.keys.p256dh, a:j.keys.auth});
+}
+async function pushOn() {
+  if (!pushOK()) throw new Error('এই ব্রাউজারে নোটিফিকেশন চলে না');
+  if (Notification.permission !== 'granted' && await Notification.requestPermission() !== 'granted') throw new Error('অনুমতি দেওয়া হয়নি');
+  const res = await pushSave(await pushSub(true));
+  if (res.error) throw res.error;
+  try { localStorage.removeItem('pushOff'); } catch {}
+}
+async function pushOff() {
+  try { localStorage.setItem('pushOff', '1'); } catch {}
+  const sub = await pushSub(false);
+  if (sub) { await db.rpc('drop_push', {e:sub.endpoint}); await sub.unsubscribe(); }
+}
+async function pushDrop() {
+  try { if (pushOK() && user) { const sub = await pushSub(false); if (sub) await db.rpc('drop_push', {e:sub.endpoint}); } } catch {}
+}
+async function pushAuto() {
+  try {
+    if (!pushOK() || !user || localStorage.getItem('pushOff')) return;
+    if (Notification.permission === 'granted') { await pushSave(await pushSub(true)); return; }
+    if (Notification.permission !== 'default') return;
+    const last = +localStorage.getItem('pushAsk') || 0;
+    if (Date.now() - last < 3 * 864e5 || $('pushbar')) return;
+    const close = () => { try { localStorage.setItem('pushAsk', Date.now()); } catch {} bar.remove(); };
+    const bar = h('div', {id:'pushbar', class:'pushbar'}, icon('bell'), h('p', {}, 'নোটিফিকেশন চালু করবেন? শোক সংবাদ, রক্ত চাই, নোটিশ সাথে সাথে জানতে পারবেন।'),
+      h('div', {}, h('button', {type:'button', onclick:async () => { try { await pushOn(); say('নোটিফিকেশন চালু হয়েছে।'); bar.remove(); } catch (e) { say(e.message); close(); } }}, 'চালু করুন'),
+        h('button', {type:'button', class:'ghost', onclick:close}, 'পরে')));
+    document.body.append(bar);
+  } catch {}
+}
+async function notifyPage() {
+  if (!user) return page('নোটিফিকেশন', h('div', {class:'card'}, h('p', {}, 'নোটিফিকেশনের জন্য লগইন করুন।'), h('a', {class:'btn', href:'#login'}, 'লগইন / অ্যাকাউন্ট খুলুন')));
+  const box = h('div', {}, h('p', {class:'muted'}, 'লোড হচ্ছে…'));
+  page('নোটিফিকেশন', box);
+  const my = draw;
+  if (!pushOK()) { box.replaceChildren(h('div', {class:'card'}, h('p', {}, 'এই ব্রাউজারে নোটিফিকেশন চলে না।'), h('p', {class:'muted'}, 'iPhone হলে Safari-তে Share বাটন → "Add to Home Screen" করে অ্যাপের মতো খুলুন, তারপর এখানে আসুন। Android-এ Chrome ব্যবহার করুন।'))); return; }
+  const sub = await pushSub(false);
+  const row = sub ? (await db.from('push_subs').select('*').eq('endpoint', sub.endpoint).maybeSingle()).data : null;
+  if (my !== draw) return;
+  const denied = Notification.permission === 'denied';
+  const save = async patch => {
+    const { error } = await db.from('push_subs').update(patch).eq('endpoint', sub.endpoint);
+    if (error) say('সেভ হয়নি: ' + error.message); else { Object.assign(row, patch); say('সেভ হয়েছে।'); }
+  };
+  const sw = (label, on, change, hint) => { const c = h('input', {type:'checkbox', onchange:() => change(c.checked)}); c.checked = !!on; return h('label', {class:'swrow'}, c, h('span', {}, label, hint && h('small', {class:'muted'}, hint))); };
+  const master = sw('নোটিফিকেশন চালু', !!row, async on => {
+    try { if (on) await pushOn(); else await pushOff(); say(on ? 'চালু হয়েছে।' : 'বন্ধ হয়েছে।'); } catch (e) { say(e.message); }
+    route(true);
+  });
+  const parts = [h('div', {class:'card'}, master,
+    denied && h('p', {class:'muted'}, 'ব্রাউজারে এই সাইটের নোটিফিকেশন বন্ধ করা আছে। ব্রাউজারের সাইট সেটিংস থেকে "Allow" করুন।'))];
+  if (row) {
+    const cur = () => row.cats || NGROUPS.map(x => x[0]);
+    const boxes = NGROUPS.map(([key, label]) => { const c = sw(label, cur().includes(key), on => {
+      const set = new Set(cur()); on ? set.add(key) : set.delete(key);
+      save({cats:set.size === NGROUPS.length ? null : [...set]});
+    }); c.dataset.key = key; return c; });
+    const all = on => { boxes.forEach(b => b.querySelector('input').checked = on); save({cats:on ? null : []}); };
+    parts.push(h('div', {class:'card'}, h('h4', {}, 'কোন বিভাগের নোটিফিকেশন চাই'), h('p', {class:'muted'}, 'যেগুলোতে টিক আছে শুধু সেগুলো আসবে।'),
+      h('div', {class:'row'}, h('button', {type:'button', class:'ghost', onclick:() => all(true)}, 'সব চাই'), h('button', {type:'button', class:'ghost', onclick:() => all(false)}, 'সব বন্ধ')), ...boxes));
+    parts.push(h('div', {class:'card'}, sw('আমার পোস্টের খবর', row.mine, on => save({mine:on}), 'অনুমোদন, বাতিল, লাইক ও মন্তব্য')));
+    if (owner()) parts.push(h('div', {class:'card'}, h('h4', {}, 'অ্যাডমিনের জন্য'), h('p', {class:'muted'}, 'অ্যাডমিন সব ধরনের নোটিফিকেশন পায়।'),
+      sw('নতুন পোস্ট (সব বিভাগ)', row.a_posts, on => save({a_posts:on})), sw('লাইক', row.a_likes, on => save({a_likes:on})), sw('মন্তব্য', row.a_comments, on => save({a_comments:on}))));
+    parts.push(h('button', {type:'button', class:'wide', onclick:async e => {
+      e.currentTarget.disabled = true; const r = await db.rpc('push_test'); e.currentTarget.disabled = false;
+      say(r.error ? 'হয়নি: ' + r.error.message : 'পাঠানো হয়েছে, কয়েক সেকেন্ডে আসবে।');
+    }}, '🔔 একটা পরীক্ষা নোটিফিকেশন পাঠান'));
+  }
+  box.replaceChildren(...parts);
+}
+
 function settings() {
   const dark = h('input', {type:'checkbox', id:'dark', onchange:e => {
     document.documentElement.classList.toggle('dark', e.target.checked);
@@ -1779,7 +1867,7 @@ function settings() {
         if (error) { say('সেভ হয়নি: ' + error.message); return; }
         user = data.user; pass.value = ''; say('সেভ হয়েছে।');
       }}, 'পাসওয়ার্ড বদলান'),
-      h('button', {type:'button', class:'ghost', onclick:async () => { await db.auth.signOut(); await who(null); location.hash = '#home'; }}, 'লগআউট'),
+      h('button', {type:'button', class:'ghost', onclick:async () => { await pushDrop(); await db.auth.signOut(); await who(null); location.hash = '#home'; }}, 'লগআউট'),
       !boss() && h('button', {type:'button', class:'danger', onclick:async () => {
         if (!confirm('অ্যাকাউন্ট স্থায়ীভাবে মুছবেন? আগে জমা দেওয়া তথ্য থেকে যাবে।')) return;
         const mine = (await db.from('profiles').select('avatar,cover').eq('user_id', user.id).maybeSingle()).data;
@@ -1906,7 +1994,7 @@ function route(keepScroll) {
   $('drawer').hidden = true;
   const [name, arg, sub] = location.hash.slice(1).split('/');
   markVisit(name === 'c' ? '#c/' + arg : '#' + name);
-  const pages = {users:usersPage, admin:adminPage, stats:statsPage, reset:resetPage, bar:barPage, people, gallery, profile:() => profile(arg), c:() => category(arg), mela:() => mela(arg, sub), search, post:() => post(arg), edit:() => editForm(arg), add:() => addForm(arg), somiti, settings, login, queue, contact:() => category('contact')};
+  const pages = {notify:notifyPage, users:usersPage, admin:adminPage, stats:statsPage, reset:resetPage, bar:barPage, people, gallery, profile:() => profile(arg), c:() => category(arg), mela:() => mela(arg, sub), search, post:() => post(arg), edit:() => editForm(arg), add:() => addForm(arg), somiti, settings, login, queue, contact:() => category('contact')};
   (pages[name] || home)();
   const cur = location.hash.split('/').slice(0, 2).join('/') || '#home', fallback = pages[name] ? '#' + name : '#home';
   [...$('nav').children].forEach(a => { const to = a.getAttribute('href'); a.classList.toggle('on', to === cur || (!to.includes('/') && to === '#' + name) || (to === '#home' && !pages[name])); });
@@ -1925,6 +2013,7 @@ async function who(session) {
     db.rpc('touch_seen');
   }
   syncMenu();
+  if (user) pushAuto();
 }
 function syncMenu() {
   $('adminlink').hidden = !role;
@@ -1940,8 +2029,9 @@ async function install() {
   if (!prompter) { say('Chrome-এর ⋮ মেনু থেকে "Add to Home screen" বা "Install app" চাপুন।'); return; }
   prompter.prompt(); await prompter.userChoice; prompter = null;
 }
+$('share').before(h('a', {href:'#notify'}, icon('bell'), 'নোটিফিকেশন'));
 $('install').onclick = install;
-$('logout').onclick = async () => { $('drawer').hidden = true; await db.auth.signOut(); await who(null); location.hash = '#home'; route(true); say('লগআউট হয়েছে।'); };
+$('logout').onclick = async () => { $('drawer').hidden = true; await pushDrop(); await db.auth.signOut(); await who(null); location.hash = '#home'; route(true); say('লগআউট হয়েছে।'); };
 $('devlink').onclick = e => {
   e.preventDefault(); $('drawer').hidden = true;
   const id = Object.keys(ROLES).find(k => ROLES[k] === 'owner');
