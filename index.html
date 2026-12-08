@@ -256,6 +256,28 @@ input,select,textarea{border-radius:14px}
 .acc a{text-decoration:none;display:block;color:var(--fg)}.acc small{display:block;margin:4px 0 8px;line-height:1.5}.acc button{margin-top:2px}.aid{color:#0b5a43!important;font-weight:600}.dark .aid{color:#6ee7b7!important}
 .addtop{margin-left:auto;display:inline-flex;align-items:center;gap:5px;background:#fff;color:#0b5a43!important;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 12px;border-radius:99px}.addtop svg{width:18px;height:18px}.gcount{font-weight:700;color:var(--main);margin:6px 2px 10px}
 .pushbar{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:60;background:var(--card,#fff);color:var(--fg);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;border:1px solid var(--line,#d7e6df)}.pushbar>svg{color:var(--main);width:26px;height:26px}.pushbar p{flex:1;margin:0;min-width:180px;font-size:.92rem}.pushbar div{display:flex;gap:8px;margin-left:auto}.swrow{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line,#e3eee8)}.swrow input{width:22px;height:22px;flex:none}.swrow small{display:block;margin-top:2px}
+
+/* হোম পেজের নতুন অংশ: তারিখ, মিলনমেলার ছবি, বিশেষ জরুরি */
+.hero .hdate{font-size:.88rem;font-weight:600;line-height:1.6;display:inline-block;align-self:center;margin:8px auto 0!important;padding:4px 14px!important;border-radius:16px;background:#0004;opacity:1;text-shadow:none}
+.mela.withph{padding-left:58px;padding-right:58px}
+.mela.withph .count{flex-wrap:wrap;gap:4px}
+.mela.withph .count span{padding:1px 5px;font-size:.66rem}
+.mela.withph .count span strong{font-size:.86rem;margin-right:2px}
+.mside{position:absolute;top:8px;bottom:8px;width:48px;display:flex;flex-direction:column;justify-content:space-between;gap:3px;pointer-events:none}
+.mside.l{left:6px}.mside.r{right:6px}
+.mph{flex:1;min-height:0;border-radius:8px;overflow:hidden;opacity:0;box-shadow:0 2px 6px #0003;animation:mdrift 6s ease-in-out infinite;animation-delay:var(--d)}
+.mph img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes mdrift{0%,100%{opacity:.25;transform:translateY(4px) rotate(var(--r))}50%{opacity:1;transform:translateY(-3px) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){.mph{opacity:.9!important}}
+.special h3 small{margin-left:auto;font-size:.72rem;font-weight:400;color:var(--muted)}
+.tile.addtile{margin:0;border:0;background:none;font:inherit;font-size:.8rem;font-weight:500;color:var(--muted);--c1:#6b7f75;--c2:#98ada1}
+.spanel{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.spanel .muted{margin:8px 0 4px;font-size:.78rem}
+.spanel h4{margin:12px 0 6px;font-size:.84rem}
+.spchips{display:flex;flex-wrap:wrap;gap:6px}
+.spchip{margin:0;padding:5px 10px;border-radius:99px;font-size:.78rem;background:var(--soft);color:var(--fg);border:1px solid var(--line)}
+.spchip.have{background:var(--card);border-color:var(--main)}
+.spwarn{color:var(--red);font-size:.8rem;margin:6px 0}
 </style>
 </head>
 <body>
@@ -614,9 +636,23 @@ function title() {
 
 let HIJRI_ADJ = 0;
 function dateLine() {
-  const d = new Date(), f = (loc, o, t = d) => { try { return new Intl.DateTimeFormat(loc, {timeZone:'Asia/Dhaka', ...o}).format(t); } catch { return ''; } };
-  const hijri = f('bn-BD-u-ca-islamic-umalqura', {day:'numeric', month:'long', year:'numeric'}, new Date(d.getTime() + HIJRI_ADJ * 864e5));
-  return [f('bn-BD', {weekday:'long', day:'numeric', month:'long', year:'numeric'}), f('en-GB', {day:'numeric', month:'long', year:'numeric'}), hijri.replace(/\s*যুগ$/, '')].filter(Boolean).join(' · ');
+  const d = new Date();
+  const bn = s => String(s).replace(/\d/g, x => '০১২৩৪৫৬৭৮৯'[x]), p2 = n => String(n).padStart(2, '0');
+  const parts = (loc, t) => { try { return Object.fromEntries(new Intl.DateTimeFormat(loc, {timeZone:'Asia/Dhaka', year:'numeric', month:'numeric', day:'numeric'}).formatToParts(t).map(x => [x.type, x.value])); } catch { return null; } };
+  const out = [];
+  const g = parts('en-US', d);
+  if (g) {
+    const y = +g.year, m = +g.month, dd = +g.day, u = Date.UTC(y, m - 1, dd);
+    // বাংলাদেশের সংশোধিত বঙ্গাব্দ: নববর্ষ ১৪ এপ্রিল, প্রথম ৫ মাস ৩১ দিন, বাকি ৩০ দিন, লিপ ইয়ারে ফাল্গুন ৩১
+    const y0 = u >= Date.UTC(y, 3, 14) ? y : y - 1, ly = y0 + 1, leap = ly % 4 === 0 && (ly % 100 !== 0 || ly % 400 === 0);
+    let n = Math.round((u - Date.UTC(y0, 3, 14)) / 864e5), mi = 0;
+    for (;;) { const len = (mi < 5 ? 31 : 30) + (mi === 10 && leap ? 1 : 0); if (n < len || mi === 11) break; n -= len; mi++; }
+    out.push(bn(p2(n + 1) + '-' + p2(mi + 1) + '-' + (y0 - 593)) + ' বঙ্গাব্দ');
+    out.push(bn(p2(dd) + '-' + p2(m) + '-' + y) + ' ইং');
+  }
+  const hj = parts('en-US-u-ca-islamic-umalqura', new Date(d.getTime() + HIJRI_ADJ * 864e5));
+  if (hj && hj.day && hj.month && hj.year) out.push(bn(p2(hj.day) + '-' + p2(hj.month) + '-' + hj.year) + ' হিজরি');
+  return out.join(' · ');
 }
 const festOn = () => today() === MELADAY.date;
 async function loadMela() {
@@ -653,11 +689,33 @@ function melaTimer() {
 function melaCard() {
   let i = 0;
   const paper = ['#f59f00','#20c997','#f06595','#4dabf7','#9775fa'];
-  return h('a', {class:'mela', href:'#mela', 'aria-label':'আটাবাড়ী মিলনমেলা, Atabari Get Together'},
+  const card = h('a', {class:'mela', href:'#mela', 'aria-label':'আটাবাড়ী মিলনমেলা, Atabari Get Together'},
     Array.from({length:8}, (_, n) => h('span', {class:'confetti', 'aria-hidden':'true', style:'left:' + (n * 12.5 + 4) + '%;background:' + paper[n % 5] + ';animation-delay:-' + (n * 3 % 8) * .6 + 's'})),
     h('b', {}, 'আটাবাড়ী মিলনমেলা'),
     h('span', {class:'gt', 'aria-hidden':'true'}, 'Atabari Get Together'.split(' ').flatMap((w, n) => [n ? ' ' : '', ...[...w].map(c => h('i', {style:'--i:' + i++}, c))])),
     melaTimer());
+  melaPics().then(urls => {
+    if (urls.length < 2) return;
+    const half = Math.ceil(urls.length / 2), tilt = [-4, 3, -3, 4, -3, 3];
+    const side = (cls, list, from) => h('span', {class:'mside ' + cls, 'aria-hidden':'true'},
+      list.map((u, k) => h('span', {class:'mph', style:'--d:' + ((from + k) * 1.1).toFixed(1) + 's;--r:' + tilt[(from + k) % 6] + 'deg'}, h('img', {src:u, alt:'', loading:'lazy'}))));
+    card.classList.add('withph');
+    card.prepend(side('l', urls.slice(0, half), 0), side('r', urls.slice(half), half));
+  });
+  return card;
+}
+let MELAPICS = null;
+function melaPics() {
+  if (MELAPICS) return MELAPICS;
+  const p = (async () => {
+    try {
+      const { data, error } = await list(q => q.eq('status', 'approved').like('category', 'mela%_photo').not('photo', 'is', null).limit(6));
+      if (error || !data) return null;
+      return data.filter(r => r.photo).slice(0, 6).map(r => photoUrl(r.photo));
+    } catch { return null; }
+  })();
+  MELAPICS = p.then(r => { if (!r) { MELAPICS = null; return []; } return r; });
+  return MELAPICS;
 }
 function ticker(box, rows) {
   if (!rows.length) { box.replaceChildren(); return; }
@@ -670,6 +728,47 @@ function ticker(box, rows) {
     track.style.animationDuration = (track.scrollWidth + win.clientWidth) / 55 + 's';
     track.classList.add('run');
   }
+}
+const SPECIAL_KEY = 'atabari_special', SPECIAL_MAX = 10, SPECIAL_DEFAULT = ['death', 'blood_need', 'auto'];
+const specialItems = () => SECTIONS.flatMap(x => x[1]).filter(c => c[0] !== 'achiever');
+function specialIds() {
+  const valid = specialItems().map(c => c[0]);
+  try {
+    const raw = localStorage.getItem(SPECIAL_KEY);
+    if (raw) { const a = JSON.parse(raw); if (Array.isArray(a)) return a.filter((id, i) => valid.includes(id) && a.indexOf(id) === i).slice(0, SPECIAL_MAX); }
+  } catch {}
+  return [...SPECIAL_DEFAULT];
+}
+function saveSpecial(ids) { try { localStorage.setItem(SPECIAL_KEY, JSON.stringify(ids)); } catch {} }
+function specialSection() {
+  const box = h('section', {class:'special'});
+  let open = false, msg = '';
+  const paint = () => {
+    const ids = specialIds(), byId = Object.fromEntries(specialItems().map(c => [c[0], c]));
+    const count = ids.length.toLocaleString('bn-BD') + '/' + SPECIAL_MAX.toLocaleString('bn-BD');
+    const panel = open && h('div', {class:'spanel'},
+      h('p', {class:'muted'}, 'আপনার তালিকা (× চাপলে মুছে যাবে)'),
+      h('div', {class:'spchips'}, ids.length ? ids.map(id => h('button', {type:'button', class:'spchip have', 'aria-label':byId[id][1] + ' মুছুন',
+        onclick:() => { saveSpecial(specialIds().filter(x => x !== id)); msg = ''; paint(); }}, byId[id][1] + ' ×')) : h('span', {class:'muted'}, 'কিছু যোগ করা নেই')),
+      h('p', {class:'muted'}, 'যোগ করুন (যেকোনো বিভাগ থেকে, সর্বোচ্চ ' + SPECIAL_MAX.toLocaleString('bn-BD') + 'টা)'),
+      msg && h('p', {class:'spwarn'}, msg),
+      SECTIONS.map(([t, items]) => {
+        const rest = items.filter(c => c[0] !== 'achiever' && !ids.includes(c[0]));
+        return rest.length > 0 && h('div', {}, h('h4', {}, t), h('div', {class:'spchips'}, rest.map(c => h('button', {type:'button', class:'spchip',
+          onclick:() => {
+            const cur = specialIds();
+            if (cur.length >= SPECIAL_MAX) msg = 'সর্বোচ্চ ' + SPECIAL_MAX.toLocaleString('bn-BD') + 'টা যোগ করা যাবে। আগে একটা মুছুন।';
+            else { saveSpecial([...cur, c[0]]); msg = ''; }
+            paint();
+          }}, '+ ' + c[1]))));
+      }));
+    box.replaceChildren(h('h3', {}, 'বিশেষ জরুরি', h('small', {}, count)),
+      h('div', {class:'grid'}, ids.map(id => h('a', {class:'tile', href:'#c/' + id}, icon(byId[id][2]), byId[id][1])),
+        h('button', {type:'button', class:'tile addtile', 'aria-label':'বিশেষ জরুরিতে যোগ করুন', onclick:() => { open = !open; msg = ''; paint(); }}, icon('circle-plus'), open ? 'বন্ধ' : 'যোগ')),
+      ...(panel ? [panel] : []));
+  };
+  paint();
+  return box;
 }
 function home() {
   const my = draw;
@@ -691,6 +790,7 @@ function home() {
     h('div', {class:'four'},
       [['#gallery','images','এক নজরে আটাবাড়ী'],['#c/about','info','আটাবাড়ী পরিচিতি'],['#somiti','handshake','সমবায় সমিতি'],['#c/achiever','award','আটাবাড়ীর কৃতী সন্তান']]
         .map(([to, ic, label]) => h('a', {href:to}, icon(ic), h('span', {}, label)))),
+    specialSection(),
     SECTIONS.map(([title, items]) => h('section', {}, h('h3', {}, title),
       h('div', {class:'grid'}, items.filter(c => c[0] !== 'achiever').map(([id, name, ic]) => h('a', {class:'tile', href:'#c/' + id}, icon(ic), name)))))));
 
@@ -702,12 +802,16 @@ function home() {
       land.remove();
       const imgs = covers.map((c, i) => h('img', {class:i ? 'photo hide' : 'photo', src:photoUrl(c.photo), alt:''}));
       hero.prepend(...imgs, h('div', {class:'shade'}));
-      let at = 0;
-      if (imgs.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const slides = setInterval(() => {
-          if (!hero.isConnected) { clearInterval(slides); return; }
-          imgs[at].classList.add('hide'); at = (at + 1) % imgs.length; imgs[at].classList.remove('hide');
-        }, 5000);
+      let at = 0, slides = null;
+      const nextPhoto = () => { imgs[at].classList.add('hide'); at = (at + 1) % imgs.length; imgs[at].classList.remove('hide'); };
+      const auto = () => {
+        clearInterval(slides);
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        slides = setInterval(() => { if (!hero.isConnected) { clearInterval(slides); return; } nextPhoto(); }, 5000);
+      };
+      if (imgs.length > 1) {
+        auto();
+        hero.addEventListener('click', e => { if (e.target.closest('a,button')) return; nextPhoto(); auto(); });
       }
     }
     ticker(notices, data.filter(r => r.category === 'notice').slice(0, 10));
