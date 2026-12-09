@@ -333,6 +333,15 @@ input,select,textarea{border-radius:14px}
 .zoomv .zclose{right:12px}
 .zoomv .zsave{left:12px}
 .zoomv button svg{width:22px;height:22px}
+.drawer .credit a.devrow{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;color:inherit;padding:6px 0}
+.devpic{flex:none;width:42px;height:42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--soft);color:var(--main);border:2px solid var(--main)}
+.devpic img{width:100%;height:100%;object-fit:cover;display:block}.devpic svg{width:22px;height:22px}
+.devtxt{text-align:left;line-height:1.5}.devtxt small{display:block;font-size:.72rem;opacity:.8}
+.boot{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg,#eef5f1);color:var(--main,#0f6b4f);transition:opacity .35s}
+.boot.out{opacity:0;pointer-events:none}
+.boot i{width:46px;height:46px;border-radius:50%;border:4px solid var(--soft,#e2f1e9);border-top-color:var(--main,#0f6b4f);animation:bootspin .8s linear infinite}
+.boot b{font-size:.95rem;letter-spacing:.3px}
+@keyframes bootspin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -355,6 +364,22 @@ input,select,textarea{border-radius:14px}
 <p>কিছু বলার থাকলে মেনুর "অভিযোগ ও পরামর্শ" বিভাগে লিখুন ✉️📝</p>
 </div><button type="button" class="sp-go" id="spgo">বুঝেছি, প্রবেশ করুন</button></div></div>
 </div>
+<script>
+(function () {
+  try {
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    var again = (nav && nav.type === 'reload') || sessionStorage.getItem('welcomed');
+    if (!again) { sessionStorage.setItem('welcomed', '1'); return; }
+    var sp = document.getElementById('splash'); if (sp) sp.remove();
+    var b = document.createElement('div'); b.className = 'boot'; b.id = 'boot'; b.setAttribute('role', 'status');
+    b.innerHTML = '<i></i><b>Home Is Atabari</b>';
+    document.body.appendChild(b);
+    var done = function () { b.classList.add('out'); setTimeout(function () { b.remove(); }, 400); };
+    var t = setTimeout(done, 3000);
+    addEventListener('load', function () { setTimeout(function () { clearTimeout(t); done(); }, 500); });
+  } catch (e) {}
+})();
+</script>
 <div id="view"></div>
 <nav class="bottom" id="nav"></nav>
 <div class="drawer" id="drawer" hidden><div>
@@ -366,7 +391,7 @@ input,select,textarea{border-radius:14px}
   <button type="button" id="install"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>অ্যাপ ইনস্টল</button>
   <a href="#contact"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>যোগাযোগ</a>
   <button type="button" id="logout" hidden>🚪 লগআউট</button>
-  <p class="credit">বানিয়েছেন সাদিকুর রহমান শাদীন<br><a href="#profile" id="devlink">Developed by Sadikur Rahman Shadin</a></p>
+  <p class="credit"><a href="#profile" id="devlink" class="devrow"><span class="devpic" id="devpic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span class="devtxt">বানিয়েছেন সাদিকুর রহমান স্বাধীন<small>Developed by Sadikur Rahman Shadin</small></span></a></p>
 </div></div>
 <div id="toast" role="status" hidden></div>
 
@@ -843,7 +868,7 @@ function card(row, showCategory) {
 
 function page(title, ...body) {
   view.replaceChildren(
-    h('header', {class:'bar'}, h('button', {type:'button', 'aria-label':'পিছনে', onclick:() => location.hash = '#home'}, icon('arrow-left')), h('h2', {}, title)),
+    h('header', {class:'bar'}, h('button', {type:'button', 'aria-label':'পিছনে', onclick:goBack}, icon('arrow-left')), h('h2', {}, title)),
     h('main', {class:'wrap'}, body));
 }
 async function fill(box, cats, emptyCat) {
@@ -2335,6 +2360,13 @@ function barPage() {
   page('নিচের বার সাজান', box);
   paint();
 }
+const NAVSTACK = [location.hash || '#home'];
+function goBack() { if (NAVSTACK.length > 1) history.back(); else location.hash = '#home'; }
+addEventListener('hashchange', () => {
+  const now = location.hash || '#home';
+  if (NAVSTACK.length > 1 && NAVSTACK[NAVSTACK.length - 2] === now) NAVSTACK.pop();
+  else if (NAVSTACK[NAVSTACK.length - 1] !== now) NAVSTACK.push(now);
+});
 function route(keepScroll) {
   draw++;
   $('drawer').hidden = true;
@@ -2359,7 +2391,14 @@ async function who(session) {
     db.rpc('touch_seen');
   }
   syncMenu();
-  if (user) pushAuto();
+  if (user) { pushAuto(); devPic(); }
+}
+async function devPic() {
+  try {
+    const id = Object.keys(ROLES).find(k => ROLES[k] === 'owner'); if (!id) return;
+    const { data } = await db.from('profiles').select('avatar').eq('user_id', id).maybeSingle();
+    if (data && data.avatar) $('devpic').replaceChildren(h('img', {src:photoUrl(data.avatar), alt:''}));
+  } catch {}
 }
 function syncMenu() {
   $('adminlink').hidden = !role;
@@ -2407,7 +2446,7 @@ try {
 } catch {}
 const ping = () => { if (db && user && !document.hidden) db.rpc('touch_seen'); };
 setInterval(ping, 4 * 6e4); document.addEventListener('visibilitychange', ping);
-try {
+if ($('splash')) try {
   const splash = $('splash'), go = $('spgo'), root = document.documentElement;
   let t;
   const ask = () => {
